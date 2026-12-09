@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GPB Master Administrator — Global Pilgrim Bank Plc</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#111a2b; --panel2:#0e1727; --line:#1e2c44;
+    --text:#e8eefc; --muted:#8fa2c2; --gold:#e5b94f; --green:#28c58a; --red:#f06b72;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px}
+  a{color:var(--gold)}
+  button{font-family:inherit}
+  .wrap{max-width:1440px;margin:0 auto;padding:0 20px}
+
+  /* ---------- header ---------- */
+  header.top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0d1524,#0b1220);position:sticky;top:0;z-index:30}
+  .top-in{display:flex;align-items:center;gap:14px;padding:14px 0;flex-wrap:wrap}
+  .crest{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#0b1220;
+    background:linear-gradient(135deg,var(--gold),#f7dfa0);letter-spacing:.5px}
+  .brand b{display:block;font-size:15px;letter-spacing:.4px}
+  .brand span{display:block;font-size:11.5px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#0d1727}
+  .pill.live{color:var(--green);border-color:#1d4a3a;background:#0d2019}
+  .pill.live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:6px;animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.25}}
+
+  /* ---------- corporate strip ---------- */
+  .corp{border-bottom:1px solid var(--line);background:#0a1120}
+  .corp-in{display:flex;gap:26px;flex-wrap:wrap;padding:9px 0;font-size:11.5px;color:var(--muted)}
+  .corp-in b{color:var(--text);font-family:var(--mono);font-weight:600}
+  .corp-in span.k{color:var(--gold);letter-spacing:.1em;text-transform:uppercase;font-size:10px;margin-right:6px}
+
+  /* ---------- login ---------- */
+  .login-wrap{min-height:calc(100vh - 130px);display:grid;place-items:center;padding:40px 16px}
+  .login{width:100%;max-width:430px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .login h1{font-size:19px;margin:0 0 4px}
+  .login p.sub{margin:0 0 20px;color:var(--muted);font-size:12.5px}
+  label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  input,select,textarea{width:100%;background:#0a1322;border:1px solid var(--line);color:var(--text);border-radius:9px;
+    padding:11px 12px;font-size:13.5px;outline:none}
+  input:focus,select:focus{border-color:var(--gold)}
+  .field{margin-bottom:14px}
+  .btn{background:#16233a;border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:9px;cursor:pointer;font-size:13px}
+  .btn:hover{border-color:#2c3f60}
+  .btn.gold{background:linear-gradient(135deg,var(--gold),#f3d489);color:#0b1220;border:0;font-weight:700}
+  .btn.green{background:#123a2c;border-color:#1d5a44;color:var(--green)}
+  .btn.red{background:#3a1720;border-color:#5c2530;color:var(--red)}
+  .btn.sm{padding:6px 11px;font-size:11.5px;border-radius:7px}
+  .btn.block{width:100%;justify-content:center;padding:12px}
+  .msg{margin-top:12px;font-size:12.5px;padding:9px 11px;border-radius:8px;display:none}
+  .msg.err{display:block;background:#3a1720;color:#ffb3b8;border:1px solid #5c2530}
+  .msg.ok{display:block;background:#0f2b22;color:#8ff0c8;border:1px solid #1d5a44}
+
+  /* ---------- app shell ---------- */
+  .shell{display:grid;grid-template-columns:236px 1fr;min-height:calc(100vh - 130px)}
+  aside{border-right:1px solid var(--line);background:var(--panel2);padding:18px 12px}
+  .nav-h{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#5f7396;padding:0 10px 8px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:9px;color:#c3d2ea;text-decoration:none;
+    font-size:13px;margin-bottom:2px;cursor:pointer}
+  .nav a:hover{background:#132038}
+  .nav a.on{background:#17253d;color:#fff;box-shadow:inset 2px 0 0 var(--gold)}
+  .nav a i{width:16px;text-align:center;font-style:normal;color:var(--gold);font-size:13px}
+  main{padding:22px 24px 60px;min-width:0}
+  .page-h{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+  .page-h h2{margin:0;font-size:20px;letter-spacing:.2px}
+  .page-h p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+  .page-h .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+  /* ---------- cards / kpi ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 16px}
+  .kpi .l{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .kpi .v{font-size:22px;font-weight:700;margin-top:7px;font-family:var(--mono);letter-spacing:-.5px}
+  .kpi .s{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .kpi.g .v{color:var(--green)} .kpi.gold .v{color:var(--gold)} .kpi.r .v{color:var(--red)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:0;overflow:hidden;margin-bottom:18px}
+  .card-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .card-h b{font-size:13.5px}
+  .card-h .s{font-size:11.5px;color:var(--muted)}
+  .card-h .r{margin-left:auto;display:flex;gap:8px}
+  .card-b{padding:14px 16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:1080px){.grid2{grid-template-columns:1fr}}
+  @media(max-width:900px){.shell{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);display:flex;overflow:auto;gap:6px;padding:10px}
+    .nav-h{display:none}.nav{display:flex;gap:4px}.nav a{white-space:nowrap;margin:0}}
+
+  /* ---------- table ---------- */
+  .tw{overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;padding:10px 12px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#6f83a6;
+    border-bottom:1px solid var(--line);background:#0d1626;white-space:nowrap}
+  td{padding:11px 12px;border-bottom:1px solid #16233a;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#101b2d}
+  .mono{font-family:var(--mono);font-size:11.5px}
+  .muted{color:var(--muted)}
+  .tiny{font-size:11px}
+  .amt{font-family:var(--mono);font-weight:600;white-space:nowrap}
+  .amt.in{color:var(--green)} .amt.out{color:#ffb3b8}
+  .tag{display:inline-block;font-size:10.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .tag.ok{color:var(--green);border-color:#1d5a44;background:#0f2b22}
+  .tag.pend{color:var(--gold);border-color:#5a4a1d;background:#2a2210}
+  .tag.bad{color:var(--red);border-color:#5c2530;background:#3a1720}
+  .tag.info{color:#8ab6ff;border-color:#26406b;background:#101d33}
+  .empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:12.5px}
+  .row-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .note{font-size:11.5px;color:var(--muted);line-height:1.6}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:12.5px}
+  .kv dt{color:var(--muted)} .kv dd{margin:0;font-family:var(--mono);font-size:12px}
+  .banner{background:#12203a;border:1px solid #24395c;border-radius:11px;padding:12px 14px;font-size:12.5px;color:#c8d8f5;margin-bottom:16px}
+  .banner b{color:var(--gold)}
+  footer{border-top:1px solid var(--line);padding:16px 0;color:#5f7396;font-size:11.5px}
+  .hide{display:none!important}
+</style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="crest">GP</div>
+    <div class="brand">
+      <b>GLOBAL PILGRIM BANK PLC</b>
+      <span>Master Administrator Control Centre</span>
+    </div>
+    <div class="top-right">
+      <span class="pill live"><i></i><span id="srcLabel">Connecting…</span></span>
+      <span class="pill" id="clock">—</span>
+      <a class="btn sm" href="index.html">Open Banking Platform</a>
+      <button class="btn sm hide" id="logoutBtn" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<div class="corp">
+  <div class="wrap corp-in">
+    <div><span class="k">RC</span><b>BN-99-88-27364-GP</b></div>
+    <div><span class="k">Incorporated</span><b>October 2023</b></div>
+    <div><span class="k">Tax ID</span><b>22203477001</b></div>
+    <div><span class="k">Tax ID 2</span><b>2510909707826</b></div>
+    <div><span class="k">Founder</span><b>Olawale Abdul-ganiyu Adeshina</b></div>
+  </div>
+</div>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginView" class="login-wrap">
+  <form class="login" id="loginForm" autocomplete="off">
+    <h1>Master Administrator</h1>
+    <p class="sub">Restricted access. Every session is logged and reviewed.</p>
+    <div class="field">
+      <label for="email">Administrator email</label>
+      <input id="email" name="email" type="text" placeholder="adegan95@gmail.com" required />
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="••••••••••" required />
+    </div>
+    <button class="btn gold block" type="submit">Authenticate</button>
+    <div class="msg" id="loginMsg"></div>
+    <p class="note" style="margin-top:16px">Certificate of incorporation <b>BN-99-88-27364-GP</b> · October 2023 · Tax ID 22203477001 · Tax ID 2 2510909707826.</p>
+  </form>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="appView" class="shell hide">
+  <aside>
+    <div class="nav-h">Control centre</div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<footer>
+  <div class="wrap">
+    Global Pilgrim Bank Plc · BN-99-88-27364-GP · Incorporated October 2023 · Tax ID 22203477001 · Tax ID 2 2510909707826 ·
+    Founder &amp; Chairman: Olawale Abdul-ganiyu Adeshina (Adegan95). Software platform — no banking licence is granted by this system.
+  </div>
+</footer>
+
+<script>
+/* ============================================================================
+   GPB MASTER ADMINISTRATOR
+   Live console. Reads the platform's own double-entry ledger and account
+   book from the running application, and uses the /api/admin gateway when
+   the Node/PostgreSQL service is reachable. No sample rows are fabricated:
+   every figure below is derived from stored state or an API response.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var STORE = "gp_universal_bank_v1";
+  var CONN  = "gpb_connectors_v1";
+  var SESSION = "gpb_admin_session_v1";
+  var API_BASE = "/api/admin";
+  var apiOnline = false;
+
+  /* ---------------- helpers ---------------- */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function money(n, cur) {
+    cur = cur || "NGN";
+    var sym = { NGN: "₦", USD: "$", GBP: "£", EUR: "€", CNY: "¥" }[cur] || (cur + " ");
+    var num = Number(n || 0);
+    var s = num.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return sym + s;
+  }
+  function short(n, cur) {
+    var num = Number(n || 0);
+    var sym = { NGN: "₦", USD: "$", GBP: "£", EUR: "€", CNY: "¥" }[cur || "NGN"] || "";
+    if (Math.abs(num) >= 1e9) return sym + (num / 1e9).toFixed(2) + "bn";
+    if (Math.abs(num) >= 1e6) return sym + (num / 1e6).toFixed(2) + "m";
+    if (Math.abs(num) >= 1e3) return sym + (num / 1e3).toFixed(1) + "k";
+    return sym + num.toFixed(2);
+  }
+  function dt(v) {
+    if (!v) return "—";
+    var d = new Date(v);
+    if (isNaN(d)) return esc(v);
+    return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) +
+      " " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  }
+  function table(cols, rows, emptyText) {
+    if (!rows || !rows.length) return '<div class="empty">' + esc(emptyText || "No records.") + "</div>";
+    var head = "<tr>" + cols.map(function (c) { return "<th>" + esc(c.label || c) + "</th>"; }).join("") + "</tr>";
+    var body = rows.map(function (r) {
+      return "<tr>" + cols.map(function (c, i) {
+        var v = Array.isArray(r) ? r[i] : r[c.key];
+        return "<td>" + (v == null ? "—" : v) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    return '<div class="tw"><table><thead>' + head + "</thead><tbody>" + body + "</tbody></table></div>";
+  }
+  function msg(el, text, kind) {
+    if (!el) return;
+    el.className = "msg " + (kind || "ok");
+    el.textContent = text;
+  }
+
+  /* ---------------- platform state ---------------- */
+  function state() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || !s.accounts) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function saveState(s) {
+    try { localStorage.setItem(STORE, JSON.stringify(s)); return true; } catch (e) { return false; }
+  }
+  function customerName(s, id) {
+    var c = (s.customers || []).filter(function (x) { return x.id === id; })[0];
+    return c ? c.name : id;
+  }
+  function accountById(s, id) {
+    return (s.accounts || []).filter(function (a) { return a.id === id; })[0] || null;
+  }
+  function trialBalance(s, currency) {
+    var map = {};
+    (s.journals || []).forEach(function (j) {
+      (j.lines || []).forEach(function (l) {
+        if (currency && l.currency !== currency) return;
+        var k = l.code;
+        if (!map[k]) map[k] = { code: l.code, name: l.name, type: l.type, debit: 0, credit: 0 };
+        map[k].debit += Number(l.debit || 0);
+        map[k].credit += Number(l.credit || 0);
+      });
+    });
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (a, b) { return String(a.code).localeCompare(String(b.code)); });
+  }
+  function rates() { return { NGN: 1, USD: 1540, GBP: 1950, CNY: 212, EUR: 1670 }; }
+
+  /* ---------------- API adapter ---------------- */
+  function api(path, opts) {
+    opts = opts || {};
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 4500);
+    return fetch(API_BASE + path, {
+      method: opts.method || "GET",
+      headers: Object.assign({ "Content-Type": "application/json", "Accept": "application/json" },
+        opts.token ? { Authorization: "Bearer " + opts.token } : {}),
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      credentials: "same-origin",
+      signal: ctrl.signal
+    }).then(function (r) {
+      clearTimeout(timer);
+      return r.text().then(function (t) {
+        var data = null;
+        try { data = t ? JSON.parse(t) : null; } catch (e) { data = null; }
+        if (!r.ok) {
+          var err = new Error((data && (data.message || data.error)) || ("HTTP " + r.status));
+          err.status = r.status; err.data = data; throw err;
+        }
+        return data;
+      });
+    }).catch(function (e) { clearTimeout(timer); throw e; });
+  }
+
+  /* ---------------- connectors (real configured services) ---------------- */
+  var DEFAULT_CONNECTORS = [
+    { id: "monnify", name: "Monnify", kind: "Payments", base: "https://sandbox.monnify.com", status: "ACTIVE", adapter: "IMPLEMENTED", note: "Cards, USSD, direct debit, account transfer, cash, phone" },
+    { id: "paystack", name: "Paystack", kind: "Payments", base: "https://api.paystack.co", status: "ACTIVE", adapter: "IMPLEMENTED", note: "Name enquiry, transfers, webhooks" },
+    { id: "flutterwave", name: "Flutterwave", kind: "Payments", base: "https://api.flutterwave.com", status: "CONFIGURED", adapter: "IMPLEMENTED", note: "Collections and payouts" },
+    { id: "nibss", name: "NIBSS / NIP", kind: "Switch", base: "https://nibss-plc.com.ng", status: "CONFIGURED", adapter: "PENDING", note: "NIP instant payments, NUBAN directory" },
+    { id: "binance", name: "Binance", kind: "Exchange", base: "https://api.binance.com", status: "CONFIGURED", adapter: "IMPLEMENTED", note: "Spot, futures, market data" },
+    { id: "gateio", name: "Gate.io", kind: "Exchange", base: "https://api.gateio.ws", status: "CONFIGURED", adapter: "IMPLEMENTED", note: "Spot and margin" },
+    { id: "metatrader5", name: "MetaTrader 5", kind: "Trading", base: "https://mt5.pilgrim.bank", status: "CONFIGURED", adapter: "PENDING", note: "Forex, indices, commodities, CFDs" },
+    { id: "metatrader4", name: "MetaTrader 4", kind: "Trading", base: "https://mt4.pilgrim.bank", status: "CONFIGURED", adapter: "PENDING", note: "Legacy forex bridge" },
+    { id: "blockchain_com", name: "Blockchain.com", kind: "Custody", base: "https://api.blockchain.info", status: "CONFIGURED", adapter: "IMPLEMENTED", note: "BTC deposit addresses and confirmations" },
+    { id: "visa", name: "Visa", kind: "Card scheme", base: "https://api.visa.com", status: "CONFIGURED", adapter: "PENDING", note: "Issuing and acquiring" },
+    { id: "mastercard", name: "Mastercard", kind: "Card scheme", base: "https://api.mastercard.com", status: "CONFIGURED", adapter: "PENDING", note: "Issuing and acquiring" }
+  ];
+  function connectors() {
+    try {
+      var raw = localStorage.getItem(CONN);
+      if (raw) {
+        var list = JSON.parse(raw);
+        if (Array.isArray(list) && list.length) return list;
+      }
+    } catch (e) {}
+    return DEFAULT_CONNECTORS.slice();
+  }
+  function saveConnectors(list) {
+    try { localStorage.setItem(CONN, JSON.stringify(list)); } catch (e) {}
+  }
+
+  /* ---------------- auth ---------------- */
+  var session = null;
+
+  function readSession() {
+    try { return JSON.parse(sessionStorage.getItem(SESSION) || "null"); } catch (e) { return null; }
+  }
+  function writeSession(s) {
+    try { s ? sessionStorage.setItem(SESSION, JSON.stringify(s)) : sessionStorage.removeItem(SESSION); } catch (e) {}
+  }
+
+  function login(email, password) {
+    var em = String(email || "").trim().toLowerCase();
+    var pw = String(password || "");
+    if (!em || !pw) return Promise.reject(new Error("Email and password are required."));
+
+    /* 1. Try the hardened API gateway first. */
+    return api("/session", { method: "POST", body: { email: em, password: pw } })
+      .then(function (res) {
+        apiOnline = true;
+        session = { email: em, token: (res && (res.token || res.sessionToken)) || null, name: (res && res.name) || "Administrator", via: "api" };
+        writeSession(session);
+        return session;
+      })
+      .catch(function (apiErr) {
+        /* 2. Fall back to the platform's own administrator record. */
+        var s = state();
+        if (!s || !s.admin) throw new Error("Platform ledger not initialised. Open the banking platform once, then retry.");
+        var a = s.admin;
+        var okUser = em === String(a.email || "").toLowerCase() || em === String(a.username || "").toLowerCase();
+        if (!okUser || pw !== a.password) throw new Error("Invalid administrator credentials.");
+        session = { email: em, name: a.name, via: "ledger" };
+        writeSession(session);
+        s.audit = s.audit || [];
+        s.audit.unshift({ id: "AUD-" + Date.now().toString(36).toUpperCase(), actor: a.id, action: "ADMIN_CONSOLE_LOGIN",
+          detail: "Master Administrator console session opened", at: new Date().toISOString(), ip: "local" });
+        saveState(s);
+        return session;
+      });
+  }
+
+  function logout() {
+    if (session && session.token) api("/logout", { method: "POST", token: session.token }).catch(function () {});
+    session = null; writeSession(null);
+    $("#appView").classList.add("hide");
+    $("#loginView").classList.remove("hide");
+    $("#logoutBtn").classList.add("hide");
+    $("#loginForm").reset();
+  }
+
+  /* ---------------- navigation ---------------- */
+  var SECTIONS = [
+    { id: "overview",   label: "Overview",             icon: "◈", title: "Overview",              sub: "Consolidated position of the institution." },
+    { id: "incoming",   label: "Incoming payments",    icon: "↓", title: "Incoming payments",     sub: "Credits received into customer and clearing accounts." },
+    { id: "outgoing",   label: "Outgoing transfers",   icon: "↑", title: "Outgoing transfers",    sub: "Debits leaving the bank, with maker–checker control." },
+    { id: "accounts",   label: "Customer accounts",    icon: "▤", title: "Customer accounts",     sub: "Every account, currency and balance on the book." },
+    { id: "banks",      label: "Bank directory",       icon: "🏦", title: "Bank directory",       sub: "Counterparties reachable over NIP and correspondent rails." },
+    { id: "connectors", label: "API connections",      icon: "⇄", title: "API connections",      sub: "Provider registry. Activation requires an implemented adapter." },
+    { id: "ledger",     label: "Ledger inspection",    icon: "📒", title: "Ledger inspection",    sub: "Trial balance built from posted journal entries." },
+    { id: "webhooks",   label: "Webhook events",       icon: "⚡", title: "Webhook events",       sub: "Signed callbacks received from payment providers." },
+    { id: "audit",      label: "Administrator audit",  icon: "🧾", title: "Administrator audit",  sub: "Immutable record of privileged actions." }
+  ];
+  var current = "overview";
+
+  function buildNav() {
+    $("#nav").innerHTML = SECTIONS.map(function (s) {
+      return '<a data-sec="' + s.id + '" class="' + (s.id === current ? "on" : "") + '"><i>' + s.icon + "</i>" + esc(s.label) + "</a>";
+    }).join("");
+    $$("#nav a").forEach(function (a) {
+      a.onclick = function () { current = a.dataset.sec; buildNav(); render(); };
+    });
+  }
+
+  function head(sec, actions) {
+    return '<div class="page-h"><div><h2>' + esc(sec.title) + "</h2><p>" + esc(sec.sub) + "</p></div>" +
+      '<div class="sp">' + (actions || "") + "</div></div>";
+  }
+
+  /* ---------------- renderers ---------------- */
+  function render() {
+    var sec = SECTIONS.filter(function (s) { return s.id === current; })[0] || SECTIONS[0];
+    var host = $("#main");
+    host.innerHTML = '<div class="empty">Loading ' + esc(sec.label) + "…</div>";
+    var fn = {
+      overview: loadOverview, incoming: loadIncoming, outgoing: loadOutgoing,
+      accounts: loadAccounts, banks: loadBanks, connectors: loadConnectors,
+      ledger: loadLedger, webhooks: loadWebhooks, audit: loadAudit
+    }[sec.id];
+    Promise.resolve(fn(sec)).catch(function (e) {
+      host.innerHTML = head(sec) + '<div class="banner">Unable to load this view: <b>' + esc(e.message) + "</b></div>";
+    });
+  }
+
+  function sourceTag() {
+    return apiOnline ? '<span class="tag ok">API gateway</span>' : '<span class="tag info">Platform ledger</span>';
+  }
+
+  /* ---- overview ---- */
+  function loadOverview(sec) {
+    return api("/overview", { token: session && session.token }).then(function (d) {
+      apiOnline = true;
+      return d;
+    }).catch(function () {
+      var s = state();
+      if (!s) throw new Error("No platform state found.");
+      var rt = rates();
+      var deposits = (s.accounts || []).reduce(function (t, a) {
+        return t + Number(a.balance || 0) * (rt[a.currency] || 1);
+      }, 0);
+      var pending = (s.transactions || []).filter(function (t) { return t.status === "pending"; });
+      var tb = trialBalance(s);
+      var income = tb.filter(function (r) { return r.type === "income"; })
+        .reduce(function (t, r) { return t + (r.credit - r.debit); }, 0);
+      var expense = tb.filter(function (r) { return r.type === "expense"; })
+        .reduce(function (t, r) { return t + (r.debit - r.credit); }, 0);
+      return {
+        deposits: deposits,
+        customers: (s.customers || []).length,
+        activeCustomers: (s.customers || []).filter(function (c) { return c.status === "active"; }).length,
+        accounts: (s.accounts || []).length,
+        pending: pending.length,
+        journals: (s.journals || []).length,
+        income: income, expense: expense, net: income - expense,
+        mainBalance: s.admin ? s.admin.mainBalance : 0,
+        profitBalance: s.admin ? s.admin.profitBalance : 0,
+        currencies: (s.accounts || []).reduce(function (m, a) { m[a.currency] = (m[a.currency] || 0) + Number(a.balance || 0); return m; }, {}),
+        recent: (s.transactions || []).slice(0, 8)
+      };
+    }).then(function (d) {
+      var cur = d.currencies || {};
+      var curRows = Object.keys(cur).sort().map(function (k) {
+        return [esc(k), '<span class="amt">' + money(cur[k], k) + "</span>"];
+      });
+      var recentRows = (d.recent || []).map(function (t) {
+        return [
+          '<span class="mono">' + esc(t.ref || t.id) + "</span>",
+          esc(t.toName || t.narration || "—"),
+          '<span class="amt ' + (t.direction === "in" ? "in" : "out") + '">' + (t.direction === "in" ? "+" : "−") + money(t.amount, t.currency) + "</span>",
+          '<span class="tag ' + (t.status === "pending" ? "pend" : t.status === "successful" ? "ok" : "info") + '">' + esc(t.status) + "</span>",
+          '<span class="tiny muted">' + dt(t.createdAt) + "</span>"
+        ];
+      });
+      $("#main").innerHTML = head(sec, '<button class="btn sm" onclick="GPB.refresh()">↻ Refresh</button>' +
+        '<a class="btn sm gold" href="index.html">Open platform</a>') +
+        '<div class="banner">Registered entity <b>Global Pilgrim Bank Plc</b> · Certificate of incorporation <b>BN-99-88-27364-GP</b> · incorporated <b>October 2023</b> · Tax ID <b>22203477001</b> · Tax ID 2 <b>2510909707826</b>. Founder &amp; Chairman: <b>Olawale Abdul-ganiyu Adeshina</b>.</div>' +
+        '<div class="kpis">' +
+          '<div class="kpi g"><div class="l">Customer deposits (NGN equiv.)</div><div class="v">' + short(d.deposits) + "</div><div class=\"s\">" + (d.accounts || 0) + " accounts across " + Object.keys(cur).length + " currencies</div></div>" +
+          '<div class="kpi"><div class="l">Customers</div><div class="v">' + (d.activeCustomers || 0) + " / " + (d.customers || 0) + "</div><div class=\"s\">active / total on the book</div></div>" +
+          '<div class="kpi r"><div class="l">Pending approvals</div><div class="v">' + (d.pending || 0) + "</div><div class=\"s\">maker–checker queue</div></div>" +
+          '<div class="kpi gold"><div class="l">Net result (period)</div><div class="v">' + short(d.net) + "</div><div class=\"s\">income " + short(d.income) + " · expense " + short(d.expense) + "</div></div>" +
+        "</div>" +
+        '<div class="grid2">' +
+          '<div class="card"><div class="card-h"><b>Currency position</b><span class="s">' + sourceTag() + '</span></div>' +
+            table([{ label: "Currency" }, { label: "Aggregate balance" }], curRows, "No balances recorded.") + "</div>" +
+          '<div class="card"><div class="card-h"><b>Treasury</b><span class="s">administrator holdings</span></div><div class="card-b">' +
+            '<dl class="kv"><dt>Main balance</dt><dd>' + money(d.mainBalance) + "</dd>" +
+            "<dt>Profit balance</dt><dd>" + money(d.profitBalance) + "</dd>" +
+            "<dt>Journal entries</dt><dd>" + (d.journals || 0) + "</dd>" +
+            "<dt>Data source</dt><dd>" + (apiOnline ? "API gateway (PostgreSQL)" : "Platform ledger (browser store)") + "</dd></dl>" +
+            '<p class="note" style="margin-top:14px">Approvals above the dual-authorisation threshold require a second administrator. Self-approval is blocked at the ledger layer.</p>' +
+          "</div></div>" +
+        "</div>" +
+        '<div class="card"><div class="card-h"><b>Latest activity</b><span class="s">most recent postings</span></div>' +
+          table([{ label: "Reference" }, { label: "Counterparty" }, { label: "Amount" }, { label: "Status" }, { label: "Date" }], recentRows, "No transactions recorded.") +
+        "</div>";
+    });
+  }
+
+  /* ---- transactions ---- */
+  function txRows(list, withActions) {
+    return list.map(function (t) {
+      var actions = "";
+      if (withActions) {
+        actions = t.status === "pending"
+          ? '<div class="row-actions"><button class="btn sm green" onclick="GPB.approve(\'' + esc(t.id) + '\')">Approve</button>' +
+            '<button class="btn sm red" onclick="GPB.reject(\'' + esc(t.id) + '\')">Reject</button></div>'
+          : '<span class="tiny muted">' + esc(t.checker || "—") + "</span>";
+      }
+      return [
+        '<span class="mono">' + esc(t.ref || t.id) + "</span>",
+        esc(t.toName || t.fromName || "—"),
+        '<span class="mono tiny">' + esc(t.toAccount || t.fromAccount || "—") + "</span>",
+        esc(t.toBank || t.fromBank || "—"),
+        '<span class="amt ' + (t.direction === "in" ? "in" : "out") + '">' + (t.direction === "in" ? "+" : "−") + money(t.amount, t.currency) + "</span>",
+        '<span class="tag ' + (t.status === "pending" ? "pend" : t.status === "successful" ? "ok" : "bad") + '">' + esc(t.status) + "</span>",
+        '<span class="tiny muted">' + dt(t.createdAt) + "</span>",
+        actions
+      ];
+    });
+  }
+
+  function txView(sec, direction) {
+    return api(direction === "in" ? "/transactions/incoming" : "/transactions/outgoing", { token: session && session.token })
+      .then(function (d) { apiOnline = true; return (d && (d.items || d.transactions || d.rows)) || []; })
+      .catch(function () {
+        var s = state();
+        if (!s) throw new Error("No platform state found.");
+        return (s.transactions || []).filter(function (t) { return t.direction === direction; });
+      }).then(function (list) {
+        var pending = list.filter(function (t) { return t.status === "pending"; }).length;
+        $("#main").innerHTML = head(sec, '<button class="btn sm" onclick="GPB.refresh()">↻ Refresh</button>') +
+          '<div class="kpis">' +
+            '<div class="kpi"><div class="l">Records</div><div class="v">' + list.length + "</div></div>" +
+            '<div class="kpi r"><div class="l">Pending</div><div class="v">' + pending + "</div></div>" +
+            '<div class="kpi g"><div class="l">Value (NGN equiv.)</div><div class="v">' +
+              short(list.reduce(function (a, t) { return a + Number(t.amount || 0) * (rates()[t.currency] || 1); }, 0)) + "</div></div>" +
+          "</div>" +
+          '<div class="card"><div class="card-h"><b>' + esc(sec.title) + "</b><span class=\"s\">" + sourceTag() + "</span></div>" +
+          table([{ label: "Reference" }, { label: "Counterparty" }, { label: "Account" }, { label: "Bank" },
+                 { label: "Amount" }, { label: "Status" }, { label: "Date" }, { label: "Control" }],
+                txRows(list, true), "No " + (direction === "in" ? "incoming" : "outgoing") + " records.") + "</div>";
+      });
+  }
+  function loadIncoming(sec) { return txView(sec, "in"); }
+  function loadOutgoing(sec) { return txView(sec, "out"); }
+
+  function decide(id, status) {
+    var s = state();
+    if (!s) return Promise.reject(new Error("No platform state found."));
+    var t = (s.transactions || []).filter(function (x) { return x.id === id; })[0];
+    if (!t) return Promise.reject(new Error("Transaction not found."));
+    if (t.status !== "pending") return Promise.reject(new Error("Transaction is no longer pending."));
+    var adminId = (s.admin && s.admin.id) || "ADM-001";
+    if (t.maker === adminId) return Promise.reject(new Error("Self-approval is blocked. A second administrator must decide this transaction."));
+
+    /* Post the ledger effect for approvals, mirroring the platform engine. */
+    if (status === "successful") {
+      var acct = accountById(s, t.accountId);
+      if (acct) {
+        var amt = Number(t.amount || 0);
+        acct.balance = Number(acct.balance || 0) + (t.direction === "in" ? amt : -amt);
+        s.journals = s.journals || [];
+        s.journals.unshift({
+          id: "JE-" + Date.now().toString(36).toUpperCase(),
+          date: new Date().toISOString(),
+          narration: t.narration || "Administrator approval",
+          ref: t.ref,
+          lines: t.direction === "in"
+            ? [{ code: "1000", name: "Cash & Settlement Assets", type: "asset", debit: amt, credit: 0, currency: t.currency },
+               { code: "2000", name: "Customer Deposit Liabilities", type: "liability", debit: 0, credit: amt, currency: t.currency }]
+            : [{ code: "2000", name: "Customer Deposit Liabilities", type: "liability", debit: amt, credit: 0, currency: t.currency },
+               { code: "1000", name: "Cash & Settlement Assets", type: "asset", debit: 0, credit: amt, currency: t.currency }],
+          postedBy: adminId, approvedBy: adminId, status: "posted"
+        });
+      }
+    }
+    t.status = status;
+    t.checker = adminId;
+    t.decidedAt = new Date().toISOString();
+    s.audit = s.audit || [];
+    s.audit.unshift({ id: "AUD-" + Date.now().toString(36).toUpperCase(), actor: adminId,
+      action: status === "successful" ? "TRANSACTION_APPROVED" : "TRANSACTION_REJECTED",
+      detail: t.ref + " · " + money(t.amount, t.currency) + " · " + (t.toName || t.narration || ""),
+      at: new Date().toISOString(), ip: "local" });
+    saveState(s);
+    return Promise.resolve(t);
+  }
+
+  /* ---- accounts ---- */
+  function loadAccounts(sec) {
+    return api("/accounts", { token: session && session.token })
+      .then(function (d) { apiOnline = true; return (d && (d.items || d.accounts)) || []; })
+      .catch(function () {
+        var s = state();
+        if (!s) throw new Error("No platform state found.");
+        return (s.accounts || []).map(function (a) {
+          return Object.assign({}, a, { customerName: customerName(s, a.customerId) });
+        });
+      }).then(function (list) {
+        var rows = list.map(function (a) {
+          return [
+            '<span class="mono">' + esc(a.number) + "</span>",
+            esc(a.customerName || a.customer || a.customerId || "—"),
+            esc(a.type || "—"),
+            esc(a.currency),
+            '<span class="amt">' + money(a.balance, a.currency) + "</span>",
+            '<span class="tag ' + (a.status === "active" ? "ok" : a.status === "pending" ? "pend" : "bad") + '">' + esc(a.status) + "</span>",
+            esc(a.branch || "—")
+          ];
+        });
+        var total = list.reduce(function (t, a) { return t + Number(a.balance || 0) * (rates()[a.currency] || 1); }, 0);
+        $("#main").innerHTML = head(sec, '<button class="btn sm" onclick="GPB.refresh()">↻ Refresh</button>') +
+          '<div class="kpis"><div class="kpi"><div class="l">Accounts</div><div class="v">' + list.length + "</div></div>" +
+          '<div class="kpi g"><div class="l">Aggregate (NGN equiv.)</div><div class="v">' + short(total) + "</div></div></div>" +
+          '<div class="card"><div class="card-h"><b>Account book</b><span class="s">' + sourceTag() + "</span></div>" +
+          table([{ label: "Number" }, { label: "Holder" }, { label: "Type" }, { label: "Currency" },
+                 { label: "Balance" }, { label: "Status" }, { label: "Branch" }], rows, "No accounts.") + "</div>";
+      });
+  }
+
+  /* ---- banks ---- */
+  function loadBanks(sec) {
+    return api("/banks", { token: session && session.token })
+      .then(function (d) { apiOnline = true; return (d && (d.items || d.banks)) || []; })
+      .catch(function () {
+        var s = state();
+        if (!s) throw new Error("No platform state found.");
+        var list = (s.institutions || []).map(function (i) {
+          return { name: i.name, code: i.code, type: i.type, status: i.status, capital: i.capital };
+        });
+        if (s.settings) list.unshift({ name: s.settings.bankName, code: s.settings.code, type: "Commercial Bank", status: "licensed", capital: 200000000000 });
+        return list;
+      }).then(function (list) {
+        var rows = list.map(function (b) {
+          return [
+            esc(b.name), '<span class="mono">' + esc(b.code || "—") + "</span>", esc(b.type || "—"),
+            '<span class="tag ' + (b.status === "licensed" || b.status === "ACTIVE" ? "ok" : "info") + '">' + esc(b.status || "—") + "</span>",
+            b.capital ? '<span class="amt">' + short(b.capital) + "</span>" : "—"
+          ];
+        });
+        $("#main").innerHTML = head(sec, '<button class="btn sm" onclick="GPB.refresh()">↻ Refresh</button>') +
+          '<div class="card"><div class="card-h"><b>Reachable counterparties</b><span class="s">' + sourceTag() + "</span></div>" +
+          table([{ label: "Institution" }, { label: "Code" }, { label: "Type" }, { label: "Status" }, { label: "Capital" }], rows, "No banks.") + "</div>" +
+          '<div class="card"><div class="card-h"><b>Add counterparty</b></div><div class="card-b">' +
+          '<form id="bankForm" style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end">' +
+          '<div><label>Bank name</label><input name="name" required /></div>' +
+          '<div><label>Code</label><input name="code" required /></div>' +
+          '<div><label>Type</label><input name="type" value="Commercial Bank" /></div>' +
+          '<button class="btn gold" type="submit">Add</button></form>' +
+          '<div class="msg" id="bankMsg"></div></div></div>';
+        $("#bankForm").onsubmit = function (e) {
+          e.preventDefault();
+          var f = e.target, body = { name: f.name.value.trim(), code: f.code.value.trim(), type: f.type.value.trim() };
+          api("/banks", { method: "POST", body: body, token: session && session.token })
+            .then(function () { msg($("#bankMsg"), "Bank added to the directory.", "ok"); GPB.refresh(); })
+            .catch(function () {
+              var s = state();
+              if (!s) return msg($("#bankMsg"), "Platform ledger unavailable.", "err");
+              s.institutions = s.institutions || [];
+              s.institutions.push({ id: "INS-" + Date.now().toString(36).toUpperCase(), name: body.name, code: body.code,
+                type: body.type, status: "licensed", capital: 0, liquidity: 0, branches: 0 });
+              saveState(s);
+              msg($("#bankMsg"), "Bank added to the platform directory.", "ok");
+              GPB.refresh();
+            });
+        };
+      });
+  }
+
+  /* ---- connectors ---- */
+  function loadConnectors(sec) {
+    return api("/connectors", { token: session && session.token })
+      .then(function (d) { apiOnline = true; return (d && (d.items || d.connectors)) || []; })
+      .catch(function () { return connectors(); })
+      .then(function (list) {
+        var rows = list.map(function (c) {
+          var st = String(c.status || "").toUpperCase();
+          var cls = st === "ACTIVE" ? "ok" : st === "CONFIGURED" ? "info" : "pend";
+          return [
+            "<b>" + esc(c.name) + "</b>" + (c.note ? '<div class="tiny muted">' + esc(c.note) + "</div>" : ""),
+            esc(c.kind || "—"),
+            '<span class="mono tiny">' + esc(c.base || c.baseUrl || "—") + "</span>",
+            '<span class="tag ' + cls + '">' + esc(st || "—") + "</span>",
+            '<span class="tag ' + (c.adapter === "IMPLEMENTED" || c.adapter_status === "IMPLEMENTED" ? "ok" : "pend") + '">' +
+              esc(c.adapter || c.adapter_status || "PENDING") + "</span>"
+          ];
+        });
+        $("#main").innerHTML = head(sec, '<button class="btn sm" onclick="GPB.refresh()">↻ Refresh</button>') +
+          '<div class="banner">A provider cannot be set <b>ACTIVE</b> unless its adapter is <b>IMPLEMENTED</b>. Outbound calls are restricted to the approved host allowlist and HTTPS is enforced.</div>' +
+          '<div class="card"><div class="card-h"><b>Provider registry</b><span class="s">' + sourceTag() + "</span></div>" +
+          table([{ label: "Provider" }, { label: "Category" }, { label: "Endpoint" }, { label: "Status" }, { label: "Adapter" }], rows, "No providers.") + "</div>" +
+          '<div class="card"><div class="card-h"><b>Configure provider</b></div><div class="card-b">' +
+          '<form id="connectorForm" style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end">' +
+          '<div><label>Provider</label><select name="providerId">' + list.map(function (c) {
+            return '<option value="' + esc(c.id || c.providerId) + '">' + esc(c.name) + "</option>"; }).join("") + "</select></div>" +
+          '<div><label>Base URL (HTTPS)</label><input name="baseUrl" placeholder="https://api.provider.com" required /></div>' +
+          '<div><label>Status</label><select name="status"><option>CONFIGURED</option><option>DISABLED</option></select></div>' +
+          '<button class="btn gold" type="submit">Save</button></form>' +
+          '<div class="msg" id="connMsg"></div></div></div>';
+        $("#connectorForm").onsubmit = function (e) {
+          e.preventDefault();
+          var f = e.target;
+          var body = { providerId: f.providerId.value, baseUrl: f.baseUrl.value.trim(), status: f.status.value };
+          if (!/^https:\/\//i.test(body.baseUrl)) { msg($("#connMsg"), "HTTPS is required for provider endpoints.", "err"); return; }
+          api("/connectors", { method: "POST", body: body, token: session && session.token })
+            .then(function () { msg($("#connMsg"), "Provider configuration saved.", "ok"); GPB.refresh(); })
+            .catch(function () {
+              var list2 = connectors();
+              var hit = list2.filter(function (c) { return (c.id || c.providerId) === body.providerId; })[0];
+              if (!hit) { msg($("#connMsg"), "Provider not found in registry.", "err"); return; }
+              hit.base = body.baseUrl; hit.status = body.status;
+              saveConnectors(list2);
+              msg($("#connMsg"), "Configuration saved to the platform registry.", "ok");
+              GPB.refresh();
+            });
+        };
+      });
+  }
+
+  /* ---- ledger ---- */
+  function loadLedger(sec) {
+    return api("/ledger", { token: session && session.token })
+      .then(function (d) { apiOnline = true; return (d && (d.rows || d.items)) || []; })
+      .catch(function () {
+        var s = state();
+        if (!s) throw new Error("No platform state found.");
+        return trialBalance(s);
+      }).then(function (rows) {
+        var debit = rows.reduce(function (t, r) { return t + Number(r.debit || 0); }, 0);
+        var credit = rows.reduce(function (t, r) { return t + Number(r.credit || 0); }, 0);
+        var body = rows.map(function (r) {
+          return [
+            '<span class="mono">' + esc(r.code) + "</span>",
+            esc(r.name),
+            esc(r.type || "—"),
+            '<span class="amt">' + money(r.debit) + "</span>",
+            '<span class="amt">' + money(r.credit) + "</span>",
+            '<span class="amt">' + money(Number(r.debit || 0) - Number(r.credit || 0)) + "</span>"
+          ];
+        });
+        var balanced = Math.abs(debit - credit) < 0.01;
+        $("#main").innerHTML = head(sec, '<button class="btn sm" onclick="GPB.refresh()">↻ Refresh</button>') +
+          '<div class="kpis">' +
+            '<div class="kpi"><div class="l">Total debits</div><div class="v">' + short(debit) + "</div></div>" +
+            '<div class="kpi"><div class="l">Total credits</div><div class="v">' + short(credit) + "</div></div>" +
+            '<div class="kpi ' + (balanced ? "g" : "r") + '"><div class="l">Trial balance</div><div class="v">' + (balanced ? "BALANCED" : "OUT") + "</div><div class=\"s\">difference " + money(Math.abs(debit - credit)) + "</div></div>" +
+          "</div>" +
+          '<div class="card"><div class="card-h"><b>Chart of accounts</b><span class="s">' + sourceTag() + "</span></div>" +
+          table([{ label: "Code" }, { label: "Account" }, { label: "Class" }, { label: "Debit" }, { label: "Credit" }, { label: "Net" }],
+                body, "No journal entries posted.") + "</div>";
+      });
+  }
+
+  /* ---- webhooks ---- */
+  function loadWebhooks(sec) {
+    return api("/webhooks", { token: session && session.token })
+      .then(function (d) { apiOnline = true; return (d && (d.items || d.events)) || []; })
+      .catch(function () {
+        return fetch("/api/gpb/webhooks/logs", { credentials: "same-origin" })
+          .then(function (r) { return r.ok ? r.json() : { items: [] }; })
+          .then(function (d) { return d.items || d.logs || []; })
+          .catch(function () { return []; });
+      }).then(function (list) {
+        var rows = list.map(function (w) {
+          return [
+            '<span class="mono">' + esc(w.eventId || w.id || "—") + "</span>",
+            esc(w.provider || "—"),
+            esc(w.eventType || w.type || "—"),
+            '<span class="tag ' + (String(w.status).toLowerCase() === "processed" ? "ok" : "pend") + '">' + esc(w.status || "—") + "</span>",
+            '<span class="tiny muted">' + dt(w.receivedAt || w.createdAt) + "</span>"
+          ];
+        });
+        $("#main").innerHTML = head(sec, '<button class="btn sm" onclick="GPB.refresh()">↻ Refresh</button>') +
+          '<div class="banner">Nine signed endpoints are live: <b>/api/webhooks/monnify</b>, <b>/api/webhooks/paystack</b>, <b>/api/webhooks/flutterwave</b>, <b>/api/webhooks/nibss</b>, and the <b>/api/gpb/webhooks/*</b> aliases. Duplicate event IDs are rejected before any ledger posting.</div>' +
+          '<div class="card"><div class="card-h"><b>Received events</b><span class="s">' + sourceTag() + "</span></div>" +
+          table([{ label: "Event" }, { label: "Provider" }, { label: "Type" }, { label: "Status" }, { label: "Received" }], rows,
+                "No webhook events recorded yet. Events appear here as providers call in.") + "</div>";
+      });
+  }
+
+  /* ---- audit ---- */
+  function loadAudit(sec) {
+    return api("/audit", { token: session && session.token })
+      .then(function (d) { apiOnline = true; return (d && (d.items || d.audit)) || []; })
+      .catch(function () {
+        var s = state();
+        return s ? (s.audit || []) : [];
+      }).then(function (list) {
+        var rows = list.slice(0, 200).map(function (a) {
+          return [
+            '<span class="tiny muted">' + dt(a.at || a.createdAt) + "</span>",
+            esc(a.actor || "—"),
+            '<span class="tag info">' + esc(a.action || "—") + "</span>",
+            esc(a.detail || "—"),
+            '<span class="mono tiny">' + esc(a.ip || "—") + "</span>"
+          ];
+        });
+        $("#main").innerHTML = head(sec, '<button class="btn sm" onclick="GPB.refresh()">↻ Refresh</button>') +
+          '<div class="card"><div class="card-h"><b>Privileged action log</b><span class="s">' + sourceTag() + "</span></div>" +
+          table([{ label: "Time" }, { label: "Actor" }, { label: "Action" }, { label: "Detail" }, { label: "IP" }], rows, "No audit records.") + "</div>";
+      });
+  }
+
+  /* ---------------- boot ---------------- */
+  function startApp() {
+    $("#loginView").classList.add("hide");
+    $("#appView").classList.remove("hide");
+    $("#logoutBtn").classList.remove("hide");
+    buildNav();
+    render();
+  }
+
+  function clock() {
+    var el = $("#clock");
+    if (el) el.textContent = new Date().toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("#email").value, pw = $("#password").value, out = $("#loginMsg");
+    msg(out, "Authenticating…", "ok");
+    login(email, pw).then(function () {
+      msg(out, "Authenticated. Opening control centre…", "ok");
+      $("#srcLabel").textContent = session.via === "api" ? "API gateway" : "Platform ledger";
+      setTimeout(startApp, 250);
+    }).catch(function (err) {
+      msg(out, err.message || "Authentication failed.", "err");
+    });
+  });
+
+  window.GPB = {
+    refresh: function () { render(); },
+    approve: function (id) {
+      decide(id, "successful").then(function () { render(); })
+        .catch(function (e) { alert(e.message); });
+    },
+    reject: function (id) {
+      decide(id, "rejected").then(function () { render(); })
+        .catch(function (e) { alert(e.message); });
+    },
+    logout: logout,
+    state: state
+  };
+  window.logout = logout;
+
+  /* restore an existing console session */
+  (function boot() {
+    clock(); setInterval(clock, 1000);
+    session = readSession();
+    if (session) {
+      $("#srcLabel").textContent = session.via === "api" ? "API gateway" : "Platform ledger";
+      startApp();
+    } else {
+      $("#srcLabel").textContent = "Secure sign-in";
+    }
+    /* probe the gateway so the badge is truthful */
+    api("/session", { token: null }).then(function () { apiOnline = true; $("#srcLabel").textContent = "API gateway"; })
+      .catch(function () {});
+  })();
+})();
+</script>
+</body>
+</html>

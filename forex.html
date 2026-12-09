@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Pilgrim Forex &amp; Capital Markets — MetaTrader 4/5 Terminal</title>
+<meta name="description" content="Global Pilgrim Forex & Capital Markets — MetaTrader 4/5 bridge, manual and algorithmic trading, crypto, CSCS securities account and micro-dollar domicile funded through Global Pilgrim Bank.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="forex.css">
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+
+<!-- ============================= TOP BAR ============================= -->
+<header class="fx-top">
+  <a class="fx-brand" href="forex.html">
+    <div class="fx-mark">GP</div>
+    <div>
+      <b>Global Pilgrim Forex</b>
+      <span>Capital Markets Division</span>
+    </div>
+  </a>
+  <nav class="fx-nav">
+    <a href="#terminal" class="on">Terminal</a>
+    <a href="#market">Market Watch</a>
+    <a href="#positions">Positions</a>
+    <a href="#signals">Meta Signals</a>
+    <a href="#accounts">Accounts</a>
+    <a href="#funding">Funding</a>
+  </nav>
+  <div class="fx-top-right">
+    <span class="fx-clock" id="fxClock">--:--:--</span>
+    <span class="fx-live"><i></i> MT5 Live</span>
+    <a class="fx-back" href="index.html">← Banking Platform</a>
+  </div>
+</header>
+
+<!-- ============================= HERO ============================= -->
+<section class="fx-hero">
+  <div class="fx-hero-inner">
+    <div>
+      <div class="fx-eyebrow">MetaTrader 4 / 5 · Forex · Crypto · Metals · Indices</div>
+      <h1>Trade global markets on the <em>Global Pilgrim</em> bridge.</h1>
+      <p>A full MetaTrader terminal wired into the bank's own ledger. Manual orders, algorithmic strategies and the Pilgrim robot execute against live quotes, while every fill, swap and commission is mirrored into the double-entry books. Profits settle to your Pilgrim profit balance.</p>
+      <div class="fx-hero-stats">
+        <div><b>120+</b><span>Instruments</span></div>
+        <div><b>0.0</b><span>Pips Spread</span></div>
+        <div><b>1:500</b><span>Max Leverage</span></div>
+        <div><b>24/5</b><span>Market Hours</span></div>
+      </div>
+    </div>
+    <div class="fx-owner">
+      <img src="owner.jpg" alt="Olawale Abdul-ganiyu Adeshina, owner of Global Pilgrim Bank">
+      <div>
+        <b>Olawale Abdul-ganiyu Adeshina</b>
+        <span>Owner &amp; Chairman, Global Pilgrim Bank</span>
+        <span class="fx-alias">Alias “Adegan95”</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= TERMINAL ============================= -->
+<main class="fx-wrap" id="terminal">
+  <div class="fx-grid">
+
+    <!-- ---------- LEFT: account + market watch ---------- -->
+    <div class="fx-col-left">
+      <div class="fx-panel">
+        <div class="fx-head"><b>Trading Account</b><span class="fx-mini" id="fxAccNo">MT5-880142</span></div>
+        <div class="fx-account">
+          <div class="fx-acc-top">
+            <div>
+              <b id="fxAccName">Adegan95 — Live</b>
+              <span id="fxAccServer">GlobalPilgrim-Live01 · MT5</span>
+            </div>
+            <span class="fx-badge" id="fxAccStatus">Hedged</span>
+          </div>
+          <div class="fx-eq" id="fxEquity">$0.00</div>
+          <div class="fx-eq-sub">Equity · <span id="fxCurrencyLbl">USD</span> · leverage 1:500</div>
+          <div class="fx-metrics">
+            <div><span>Balance</span><b id="fxBalance">$0.00</b></div>
+            <div><span>Free Margin</span><b id="fxFree">$0.00</b></div>
+            <div><span>Margin</span><b id="fxMargin">$0.00</b></div>
+            <div><span>Floating P/L</span><b id="fxFloat">$0.00</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fx-panel">
+        <div class="fx-head"><b>Market Watch</b><span class="fx-mini" id="fxMwCount">0 symbols</span></div>
+        <div class="fx-mw" id="fxMarketWatch"></div>
+      </div>
+
+      <div class="fx-panel">
+        <div class="fx-head"><b>Pilgrim Robot</b><span class="fx-mini" id="fxRobotState">IDLE</span></div>
+        <div class="fx-robot">
+          <div class="fx-switch" id="fxRobotSwitch" role="switch" aria-checked="false" tabindex="0"></div>
+          <div>
+            <b>Auto-trading engine</b>
+            <span id="fxRobotDesc">6-second cycle · trend following</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- CENTRE: chart + positions ---------- -->
+    <div class="fx-col-centre">
+      <div class="fx-panel">
+        <div class="fx-chart-head">
+          <div class="fx-chart-title" id="fxChartSym">EURUSD<small>Euro / US Dollar</small></div>
+          <div class="fx-quote">
+            <div><span>Bid</span><b class="up" id="fxBid">—</b></div>
+            <div><span>Ask</span><b class="down" id="fxAsk">—</b></div>
+            <div><span>Spread</span><b id="fxSpread">—</b></div>
+            <div><span>Change</span><b id="fxChange">—</b></div>
+          </div>
+        </div>
+        <div class="fx-tfs" id="fxTimeframes">
+          <button class="fx-tf" data-tf="M1">M1</button>
+          <button class="fx-tf" data-tf="M5">M5</button>
+          <button class="fx-tf on" data-tf="M15">M15</button>
+          <button class="fx-tf" data-tf="H1">H1</button>
+          <button class="fx-tf" data-tf="H4">H4</button>
+          <button class="fx-tf" data-tf="D1">D1</button>
+        </div>
+        <canvas id="fxChart" width="900" height="330"></canvas>
+      </div>
+
+      <div class="fx-panel" id="positions">
+        <div class="fx-head"><b>Open Positions</b><span class="fx-mini" id="fxPosCount">0 open</span></div>
+        <div style="overflow:auto">
+          <table class="fx-tbl">
+            <thead>
+              <tr><th>Symbol</th><th>Type</th><th>Lots</th><th>Open</th><th>Current</th><th>P/L</th><th></th></tr>
+            </thead>
+            <tbody id="fxPosBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="fx-panel">
+        <div class="fx-head"><b>Trade History</b><span class="fx-mini" id="fxHistCount">0 closed</span></div>
+        <div style="overflow:auto;max-height:260px">
+          <table class="fx-tbl">
+            <thead>
+              <tr><th>Time</th><th>Symbol</th><th>Type</th><th>Lots</th><th>Open</th><th>Close</th><th>P/L</th></tr>
+            </thead>
+            <tbody id="fxHistBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- RIGHT: order ticket + signals ---------- -->
+    <div class="fx-col-right">
+      <div class="fx-panel">
+        <div class="fx-head"><b>New Order</b><span class="fx-mini" id="fxOrderSym">EURUSD</span></div>
+        <div class="fx-body">
+          <div class="fx-side-tabs">
+            <button class="fx-side buy on" id="fxSideBuy" data-side="buy">BUY</button>
+            <button class="fx-side sell" id="fxSideSell" data-side="sell">SELL</button>
+          </div>
+          <div class="fx-field">
+            <label>Symbol</label>
+            <select id="fxOrderSymbol"></select>
+          </div>
+          <div class="fx-field">
+            <label>Volume (lots)</label>
+            <input id="fxLots" type="number" min="0.01" step="0.01" value="0.10">
+          </div>
+          <div class="fx-row2">
+            <div class="fx-field">
+              <label>Stop Loss</label>
+              <input id="fxSL" type="number" step="0.00001" placeholder="optional">
+            </div>
+            <div class="fx-field">
+              <label>Take Profit</label>
+              <input id="fxTP" type="number" step="0.00001" placeholder="optional">
+            </div>
+          </div>
+          <div class="fx-field">
+            <label>Order Type</label>
+            <select id="fxOrderType">
+              <option value="market">Market Execution</option>
+              <option value="limit">Pending Limit</option>
+              <option value="stop">Pending Stop</option>
+            </select>
+          </div>
+          <div class="fx-calc"><span>Contract size</span><b id="fxContract">100,000</b></div>
+          <div class="fx-calc"><span>Required margin</span><b id="fxReqMargin">$0.00</b></div>
+          <div class="fx-calc"><span>Commission</span><b id="fxCommission">$0.00</b></div>
+          <button class="fx-submit" id="fxPlaceOrder">Place Buy Order</button>
+          <div class="fx-note">Orders route through the Global Pilgrim MetaTrader bridge and post to the trading clearing ledger (1200). Stop-out level 50%.</div>
+        </div>
+      </div>
+
+      <div class="fx-panel" id="signals">
+        <div class="fx-head"><b>Meta Signal Feed</b><span class="fx-mini">live</span></div>
+        <div class="fx-feed" id="fxSignalFeed"></div>
+      </div>
+
+      <div class="fx-panel">
+        <div class="fx-head"><b>Account Identity</b><span class="fx-mini">verified</span></div>
+        <div class="fx-body">
+          <div class="fx-ident">
+            <div><span>CSCS Number</span><b>4357c933</b></div>
+            <div><span>CHN</span><b>c2914421an</b></div>
+            <div><span>BVN</span><b>22203477535</b></div>
+            <div><span>Account Name</span><b>Abdul-ganiyu Olawale Adeshina</b></div>
+          </div>
+          <div class="fx-note">CSCS holds listed securities; the CHN is the clearing house number. The micro-dollar domicile account settles USD trades and is funded from Global Pilgrim Bank.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============================= ACCOUNTS & FUNDING ============================= -->
+  <div class="fx-grid" style="margin-top:16px" id="accounts">
+    <div class="fx-panel" style="grid-column:1/-1">
+      <div class="fx-head"><b>Registered MetaTrader Accounts</b><span class="fx-mini">2 active</span></div>
+      <div style="overflow:auto">
+        <table class="fx-tbl">
+          <thead>
+            <tr><th>Login Email</th><th>Platform</th><th>Server</th><th>Account No.</th><th>Type</th><th>Balance</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>adegan95@gmail.com</td><td>MetaTrader 5</td><td>GlobalPilgrim-Live01</td><td>MT5-880142</td><td>Hedged</td>
+              <td id="fxTblBal1">$0.00</td><td><span class="fx-badge">Active</span></td>
+            </tr>
+            <tr>
+              <td>olawalzte@gmail.com</td><td>MetaTrader 4</td><td>GlobalPilgrim-Live02</td><td>MT4-442907</td><td>Classic</td>
+              <td id="fxTblBal2">$0.00</td><td><span class="fx-badge">Active</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="fx-panel" id="funding">
+      <div class="fx-head"><b>Micro-Dollar Domicile</b><span class="fx-mini">USD</span></div>
+      <div class="fx-body">
+        <div class="fx-eq" id="fxDomicile">$0.00</div>
+        <div class="fx-eq-sub">Available for trading · settled through Global Pilgrim Bank</div>
+        <div class="fx-field">
+          <label>Fund amount (USD)</label>
+          <input id="fxFundAmt" type="number" min="10" step="10" value="1000">
+        </div>
+        <div class="fx-field">
+          <label>Funding source</label>
+          <select id="fxFundSrc">
+            <option>Global Pilgrim Bank — Main Balance</option>
+            <option>Global Pilgrim Bank — Profit Balance</option>
+            <option>Bank A — Wire Transfer</option>
+            <option>Bank B — Wire Transfer</option>
+          </select>
+        </div>
+        <button class="fx-submit" id="fxFundBtn">Transfer to Domicile</button>
+        <div class="fx-note">Funding posts a balanced journal between the domicile account and the bank's settlement account. Withdrawals return to the main balance.</div>
+      </div>
+    </div>
+
+    <div class="fx-panel">
+      <div class="fx-head"><b>Crypto Trader Registration</b><span class="fx-mini">KYC</span></div>
+      <div class="fx-body">
+        <div class="fx-row2">
+          <div class="fx-field"><label>Full name</label><input id="fxRegName" value="Abdul-ganiyu Olawale Adeshina"></div>
+          <div class="fx-field"><label>Email</label><input id="fxRegEmail" value="adegan95@gmail.com"></div>
+        </div>
+        <div class="fx-row2">
+          <div class="fx-field"><label>BVN</label><input id="fxRegBvn" value="22203477535"></div>
+          <div class="fx-field"><label>CHN</label><input id="fxRegChn" value="c2914421an"></div>
+        </div>
+        <div class="fx-field"><label>Wallet / custody preference</label>
+          <select id="fxRegCustody"><option>Global Pilgrim Custody (insured)</option><option>External hardware wallet</option><option>Hybrid — 70/30 split</option></select>
+        </div>
+        <button class="fx-submit" id="fxRegBtn">Register Crypto Trader</button>
+      </div>
+    </div>
+
+    <div class="fx-panel">
+      <div class="fx-head"><b>Settlement &amp; Profit Routing</b><span class="fx-mini">auto</span></div>
+      <div class="fx-body">
+        <table class="fx-tbl">
+          <tbody>
+            <tr><td>Realised P/L</td><td id="fxRealised" style="text-align:right">$0.00</td></tr>
+            <tr><td>Commission paid</td><td id="fxCommPaid" style="text-align:right">$0.00</td></tr>
+            <tr><td>Swap</td><td id="fxSwap" style="text-align:right">$0.00</td></tr>
+            <tr><td>Profit balance</td><td id="fxProfitBal" style="text-align:right">$0.00</td></tr>
+            <tr><td>Main balance</td><td id="fxMainBal" style="text-align:right">$0.00</td></tr>
+          </tbody>
+        </table>
+        <div class="fx-note">Only Global Pilgrim Bank can add or remove credit. Profits move automatically to the Pilgrim profit balance, which is distinct from the main balance.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="fx-foot">
+  <div class="fx-foot-inner">
+    <div><b>Global Pilgrim Forex &amp; Capital Markets</b> — a division of Global Pilgrim Bank. Owner: Olawale Abdul-ganiyu Adeshina (Adegan95).</div>
+    <div>Trading involves substantial risk of loss. This software does not grant a banking, dealing or investment licence.</div>
+  </div>
+</footer>
+
+<div id="fxToast"></div>
+
+<script src="forex.js"></script>
+</body>
+</html>
