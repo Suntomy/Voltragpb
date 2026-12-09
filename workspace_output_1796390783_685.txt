@@ -1,0 +1,85 @@
+/* ============================================================================
+   GLOBAL PILGRIM — PLATFORM EXTENSIONS v2
+   platform.js
+   ----------------------------------------------------------------------------
+   • Pilgrim Coin mining engine — non-stop, folder-based, $100 per wallet,
+     offline catch-up, admin-only, convertible to crypto / cash / bank
+   • Human-sense robot trading v2 — auto-start, unlimited concurrent trades,
+     0.05% profit sweep to the profit balance, never returns to capital
+   • Broker / CSCS settlement of profit balance
+   • Licensing & registration tracker (SEC NG, SEC/FINRA, ASIC, CySEC, FCA)
+   • Cloud & Robotics platform console (GP_PLATFORM)
+   • USSD / ATM / recharge-card rails
+   • Global bank directory, country central-bank wallets, receiver identifiers
+   ============================================================================ */
+(function (w, d) {
+  "use strict";
+
+  var U = GP.ui;
+  var S = GP.state;
+  var M = function (n, c) { return GP.money(n, c || "USD"); };
+  var isAdmin = function () { return !!(GP.session && GP.session.role === "admin"); };
+
+  /* ==========================================================================
+     1. PILGRIM COIN MINING ENGINE
+     ========================================================================== */
+  var MIN_CYCLE = 60000;      /* one $100 payout per wallet per minute */
+  var PER_WALLET = 100;       /* USD per wallet per cycle */
+
+  function newWallet(folder, n) {
+    var addr = "pgc1" + Math.random().toString(36).slice(2, 11) + Math.random().toString(36).slice(2, 11);
+    var wl = {
+      id: GP.uid("WLT"), address: addr, folder: folder.name, folderId: folder.id,
+      country: "Global", currency: "PGC", createdAt: GP.now(),
+      mined: 0, payouts: 0, status: "mining", serial: "PGC-" + String(n).padStart(3, "0")
+    };
+    folder.wallets.push(wl.id);
+    return wl;
+  }
+
+  GP.ensureMining = function () {
+    var st = S();
+    if (!st.mining) {
+      st.mining = {
+        active: true, startedAt: Date.now(), lastSettle: Date.now(),
+        balance: 0, totalMined: 0, cycleMs: MIN_CYCLE, perWallet: PER_WALLET,
+        folders: [], wallets: [], payouts: [], conversions: [], withdrawals: []
+      };
+    }
+    var m = st.mining;
+    if (!m.folders.length) {
+      m.folders.push({ id: "FLD-PGC", name: "PILGRIM-COIN-MINING", createdAt: GP.now(), wallets: [] });
+    }
+    if (!m.wallets.length) {
+      for (var i = 1; i <= 3; i++) m.wallets.push(newWallet(m.folders[0], i));
+    }
+    return m;
+  };
+
+  GP.miningSettle = function () {
+    var m = GP.ensureMining();
+----
+1042:  GP.currentPage = "overview";
+1048:    GP.currentPage = page;
+1077:      html += '<button class="side-item' + (GP.currentPage === n.id ? " active" : "") + '" data-page="' + n.id + '">' +
+1094:    const meta = GP.pageMeta(GP.currentPage);
+1102:    const renderer = GP.pages[GP.currentPage];
+1114:    if (GP.after[GP.currentPage]) {
+1115:      try { GP.after[GP.currentPage](); } catch (e) { console.warn("afterRender", e); }
+1263:        GP.currentPage = authRole === "admin" ? "overview" : "home";
+1311:        GP.currentPage = "home";
+1373:      GP.currentPage = GP.session.role === "admin" ? "overview" : "home";
+----
+202:  function ensureTrading() {
+203-    var st = S();
+204-    if (!st.trading) st.trading = {};
+205-    var t = st.trading;
+206-    if (typeof t.profitBalance !== "number") t.profitBalance = 0;
+207-    if (typeof t.capitalPool !== "number") t.capitalPool = 250000;
+208-    if (!Array.isArray(t.positions)) t.positions = [];
+209-    if (typeof t.realized !== "number") t.realized = 0;
+210-    if (typeof t.robot !== "boolean") t.robot = true;
+211-    if (!t.robotPool) t.robotPool = { trades: 0, notional: 0, swept: 0, startedAt: GP.now() };
+212-    return t;
+213-  }
+214-

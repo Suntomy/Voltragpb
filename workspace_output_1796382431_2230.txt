@@ -1,0 +1,51 @@
+877:      '<div class="flex gap10 mt16" style="justify-content:flex-end" data-actions>' + (opts.actions || "") + "</div>" +
+882:    wrap.addEventListener("click", e => { if (e.target === wrap) close(); });
+1245:    $("#authModal").addEventListener("click", e => { if (e.target.id === "authModal") closeAuth(); });
+1363:    if (head) head.addEventListener("click", () => panel.classList.toggle("collapsed"));
+81:.btn{
+86:.btn:hover{transform:translateY(-1px)}
+87:.btn:active{transform:translateY(0)}
+88:.btn-gold{background:var(--grad-gold);color:#241703;box-shadow:0 10px 30px rgba(232,182,76,.25)}
+89:.btn-gold:hover{box-shadow:0 14px 36px rgba(232,182,76,.38)}
+90:.btn-emerald{background:var(--grad-emerald);color:#03251c;box-shadow:0 10px 30px rgba(34,211,165,.22)}
+91:.btn-ghost{background:rgba(255,255,255,.04);border-color:var(--line-2);color:var(--text)}
+92:.btn-ghost:hover{background:rgba(255,255,255,.08)}
+93:.btn-danger{background:rgba(244,91,105,.12);border-color:rgba(244,91,105,.4);color:#ff9aa4}
+94:.btn-danger:hover{background:rgba(244,91,105,.2)}
+95:.btn-sm{padding:8px 13px;font-size:12.5px;border-radius:9px}
+96:.btn-xs{padding:6px 10px;font-size:11.5px;border-radius:8px}
+97:.btn-block{width:100%}
+98:.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none!important}
+63:.muted{color:var(--muted)}
+64:.tiny{font-size:11px}
+65:.small{font-size:12.5px}
+66:.gold{color:var(--gold)}
+67:.green{color:var(--emerald)}
+68:.red{color:var(--red)}
+73:.flex{display:flex;align-items:center}
+75:.gap6{gap:6px}.gap10{gap:10px}.gap16{gap:16px}
+77:.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+100:.card{
+109:.card::after{
+113:.card-title{font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:.2px}
+114:.card-sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+115:.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+122:.badge.green{color:#7df3cf;border-color:rgba(34,211,165,.4);background:rgba(34,211,165,.1)}
+123:.badge.gold{color:var(--gold-2);border-color:rgba(232,182,76,.4);background:rgba(232,182,76,.1)}
+124:.badge.red{color:#ffaab2;border-color:rgba(244,91,105,.4);background:rgba(244,91,105,.1)}
+129:.field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+130:.field label{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+131:.input,select.input,textarea.input{
+136:.input:focus{border-color:rgba(232,182,76,.65);box-shadow:0 0 0 3px rgba(232,182,76,.12)}
+137:.input::placeholder{color:var(--muted-2)}
+138:select.input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+139:textarea.input{resize:vertical;min-height:88px}
+140:.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+141:.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+142:.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+343:.pw-wrap .input{padding-right:44px}
+582:.notice.green{border-color:rgba(34,211,165,.32);background:rgba(34,211,165,.08);color:#a9f6e2}
+590:  .card{background:#fff;border:1px solid #ccc;box-shadow:none;color:#000}
+627:  .grid2{grid-template-columns:1fr}
+628:  .grid3{grid-template-columns:1fr}
+629:  .grid4{grid-template-columns:repeat(2,1fr)}

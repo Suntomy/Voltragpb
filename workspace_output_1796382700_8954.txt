@@ -1,0 +1,40 @@
+
+  function boot() {
+    state = GP.load();
+    initLanding();
+    initAuth();
+    GP.restoreSession();
+    if (GP.session) {
+      GP.currentPage = GP.session.role === "admin" ? "overview" : "home";
+      GP.render();
+    } else {
+      showSite();
+    }
+    setTimeout(initRobotPanel, 400);
+    setInterval(initRobotPanel, 3000);
+
+    window.addEventListener("storage", e => {
+      if (e.key === STORE_KEY && e.newValue) {
+        try {
+          state = JSON.parse(e.newValue);
+          if (GP.session) GP.render();
+        } catch (err) {}
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        const modals = $$(".modal.open");
+        if (modals.length) modals[modals.length - 1].remove();
+        else if ($("#authModal").classList.contains("open")) closeAuth();
+      }
+    });
+
+    console.log("%cGLOBAL PILGRIM UNIVERSAL BANKING", "color:#e8b64c;font-weight:bold;font-size:14px");
+    console.log("v" + VERSION + " · Founder: Olawale Abdul-ganiyu Adeshina (Adegan95)");
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+})();

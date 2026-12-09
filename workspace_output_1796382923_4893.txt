@@ -1,0 +1,17 @@
+205:<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+206-  <div class="modal-card">
+207-    <button class="modal-close" id="authClose" aria-label="Close">✕</button>
+208-    <div class="modal-logo">
+209-      <div class="brand-mark" style="width:38px;height:38px;font-size:15px">GP</div>
+210-      <div><div class="brand-name" style="font-size:14px">Global Pilgrim Bank</div><div class="brand-sub" style="font-size:8.5px">Secure Access Gateway</div></div>
+211-    </div>
+---
+317:.modal{
+322:.modal.open{opacity:1;pointer-events:auto}
+323:.modal-card{
+329:.modal.open .modal-card{transform:none}
+330:.modal-close{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.05);color:var(--muted);font-size:16px}
+331:.modal-close:hover{background:rgba(255,255,255,.1);color:var(--text)}
+332:.modal-logo{display:flex;align-items:center;gap:11px;margin-bottom:20px}
+333:.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.04);padding:5px;border-radius:11px;margin-bottom:20px}
+637:  .modal-card{padding:22px}

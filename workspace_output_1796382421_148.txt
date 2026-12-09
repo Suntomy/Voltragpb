@@ -1,0 +1,73 @@
+5:<meta name="viewport" content="width=device-width, initial-scale=1.0">
+6:<meta name="theme-color" content="#060b16">
+8:<meta name="description" content="Global Pilgrim Universal Banking & Financial Market System — central banking administration, commercial core banking, double-entry ledger, payments & settlement, trading, market intelligence, security and compliance.">
+13:<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+15:<body>
+18:<div id="site">
+276:<div id="app" class="hidden">
+310:      <main class="content" id="content"></main>
+315:<div id="toasts" aria-live="polite"></div>
+318:<script src="robot.js" defer></script>
+319:<script src="app.js" defer></script>
+320:</body>
+---HEAD---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#060b16">
+<title>Global Pilgrim Bank Plc — Universal Banking &amp; Financial Market System</title>
+<meta name="description" content="Global Pilgrim Universal Banking & Financial Market System — central banking administration, commercial core banking, double-entry ledger, payments & settlement, trading, market intelligence, security and compliance.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23e8b64c'/><text x='32' y='44' font-size='34' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%231b1202'>G</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+
+<!-- ==================== PUBLIC COVER PAGE ==================== -->
+<div id="site">
+  <nav class="site-nav">
+    <a href="#top" class="brand" aria-label="Global Pilgrim Bank home">
+      <div class="brand-mark">GP</div>
+      <div>
+        <div class="brand-name">Global Pilgrim Bank Plc</div>
+        <div class="brand-sub">Universal Financial Network</div>
+      </div>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#platform">Platform</a>
+      <a href="#currencies">Currencies</a>
+      <a href="#markets">Markets</a>
+      <a href="#security">Security</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-cta">
+      <button class="btn btn-ghost btn-sm" data-open-auth="customer">Internet Banking</button>
+      <button class="btn btn-gold btn-sm" data-open-auth="admin">Admin Portal</button>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <header class="hero" id="top">
+    <div>
+      <div class="hero-eyebrow"><span class="dot" style="color:var(--emerald)"></span> Live network · 6G-001 enabled</div>
+      <h1>One bank.<br>Every market.<br><span class="grad">One universal ledger.</span></h1>
+      <p class="lead">
+        Global Pilgrim Universal Banking &amp; Financial Market System unites central-bank administration,
+        commercial core banking, a strict double-entry general ledger, NIP-style interbank settlement,
+        multi-currency domiciliary accounts, global trading, market intelligence and institutional-grade
+        security inside a single operating platform.
+      </p>
+      <div class="hero-actions">
+        <button class="btn btn-gold" data-open-auth="signup">Open an Account →</button>
+        <button class="btn btn-ghost" data-open-auth="customer">Sign in to Banking</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>5</b><span>Currency ledgers</span></div>

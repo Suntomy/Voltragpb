@@ -1,0 +1,74 @@
+20:  GP.$ = $; GP.$$ = $$;
+22:  GP.esc = function (v) {
+28:  GP.uid = function (p) {
+33:  GP.ref = function () {
+39:  GP.now = () => new Date().toISOString();
+41:  GP.fmtDate = function (iso, withTime) {
+57:  GP.CUR = CUR;
+59:  GP.money = function (amount, cur) {
+66:  GP.num = n => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+68:  GP.pct = n => (n >= 0 ? "+" : "") + Number(n || 0).toFixed(2) + "%";
+70:  GP.toast = function (msg, type) {
+85:  GP.download = function (filename, content, mime) {
+118:  GP.BANKS = BANKS;
+140:  GP.COA = COA;
+483:  GP.load = function () {
+496:  GP.save = function (immediate) {
+507:  GP.reset = function () {
+513:  GP.state = () => state;
+518:  GP.customer = id => state.customers.find(c => c.id === id);
+519:  GP.account = id => state.accounts.find(a => a.id === id);
+520:  GP.accountsOf = cid => state.accounts.filter(a => a.customerId === cid);
+521:  GP.accountByNumber = num => state.accounts.find(a => a.number === String(num).trim());
+522:  GP.tx = id => state.transactions.find(t => t.id === id || t.ref === id);
+523:  GP.primaryAccount = cid => GP.accountsOf(cid).find(a => a.currency === "NGN") || GP.accountsOf(cid)[0];
+525:  GP.currencyTotals = function () {
+532:  GP.totalDepositsNGN = function () {
+540:  GP.postJournal = function (opts) {
+569:  GP.audit = function (actor, action, detail) {
+574:  GP.notify = function (title, detail) {
+579:  GP.trialBalance = function (currency) {
+598:  GP.financials = function (currency) {
+614:  GP.pnl = function () {
+617:    const tradingUnrealised = GP.unrealisedPL();
+630:  GP.creditAccount = function (account, amount, narration, by, meta) {
+644:  GP.debitAccount = function (account, amount, narration, by, meta) {
+659:  GP.recordTx = function (tx) {
+670:  GP.nameEnquiry = function (accountNumber, bankCode) {
+684:  GP.executeTransfer = function (opts) {
+768:  GP.approveTx = function (id, checkerPin) {
+799:  GP.rejectTx = function (id, reason) {
+815:  GP.session = null;
+817:  GP.login = function (role, user, pass) {
+845:  GP.logout = function () {
+853:  GP.restoreSession = function () {
+867:  GP.dialog = function (opts) {
+887:  GP.confirm = function (title, message, onYes, danger) {
+900:  GP.lineChart = function (canvas, series, opts) {
+958:  GP.donut = function (canvas, parts) {
+991:  const ADMIN_NAV = [
+1020:  const CUSTOMER_NAV = [
+1037:  GP.ADMIN_NAV = ADMIN_NAV;
+1038:  GP.CUSTOMER_NAV = CUSTOMER_NAV;
+1039:  GP.pages = {};
+1040:  GP.after = {};
+1042:  GP.currentPage = "overview";
+1044:  GP.navigate = function (page) {
+1046:    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+1054:  GP.pageMeta = function (page) {
+1055:    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+1070:  GP.buildSidebar = function () {
+1071:    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+1087:  GP.render = function () {
+1102:    const renderer = GP.pages[GP.currentPage];
+1114:    if (GP.after[GP.currentPage]) {
+1115:      try { GP.after[GP.currentPage](); } catch (e) { console.warn("afterRender", e); }
+1180:  GP.actions = {};
+1182:  GP.act = function (name, el, ev) {
+1190:  GP.actions.openAuth = function (el) {
+1193:  GP.actions.navigate = function (el) { GP.navigate(el.dataset.page); };
+1194:  GP.actions.logout = function () { GP.confirm("Sign out", "End your secure session?", () => GP.logout()); };
+1195:  GP.actions.reset = function () {
+1198:  GP.actions.print = function () { window.print(); };
+1367:  function boot() {
+1403:  else boot();

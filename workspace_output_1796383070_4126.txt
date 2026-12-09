@@ -1,0 +1,7 @@
+=== BROWSER STATE ===
+URL: http://localhost:8090/
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: JS result: {"sess":{"role":"customer","name":"Demo Customer"},"page":"home","err":""}
+Warning: Overlay/modal detected - consider using dismiss_overlay
+Use see-image to view: /workspace/.screenshots/step_039.png
+=== END ===

@@ -1,0 +1,8 @@
+=== BROWSER STATE ===
+URL: http://localhost:8090/forex.html
+Title: Global Pilgrim Forex & Capital Markets — MetaTrader 4/5 Terminal
+Result: JS result: done
+=== BROWSER STATE ===
+URL: http://localhost:8090/forex.html
+Title: Global Pilgrim Forex & Capital Markets — MetaTrader 4/5 Terminal
+Result: JS result: {"pos":3,"robot":true,"bal":"249999.65","sig":12}

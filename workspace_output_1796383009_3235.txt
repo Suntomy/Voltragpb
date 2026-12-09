@@ -1,0 +1,6 @@
+=== BROWSER STATE ===
+URL: http://localhost:8090/
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: JS result: 🏛Central Banking | Treasury view | ◈General Command CenterAll divisions, KPIs, approvals and live terminal. | 🏛Central BankingInstitutions, supervision, reserves and stability. | 🏦Commercial BankingCustomers, deposits, accounts and credit. | 📈Treasury & MarketsTrading, settlement, liquidity and P&L. | 🛡Compliance & AuditFraud, limits, audit trail and controls. | Use General
+Warning: Overlay/modal detected - consider using dismiss_overlay
+

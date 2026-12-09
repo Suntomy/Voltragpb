@@ -1,0 +1,41 @@
+45:  GP.pages.overview = function () {
+46-    const st = S();
+47-    const pending = st.transactions.filter(t => t.status === "pending");
+48-    const deposits = GP.totalDepositsNGN();
+49-    const pnl = GP.pnl();
+50-    const activeCust = st.customers.filter(c => c.status === "active").length;
+51-    const mode = st.settings.dashboardMode || "general";
+52-
+53-    const modes = [
+54-      { id: "general", label: "General" }, { id: "central", label: "Central" },
+55-      { id: "commercial", label: "Commercial" }, { id: "treasury", label: "Treasury" },
+56-      { id: "compliance", label: "Compliance" }
+57-    ];
+58-
+59-    const divisions = [
+60-      { n: "Central Banking", v: "Supervision & reserves", s: "online", p: 96 },
+61-      { n: "Commercial Banking", v: activeCust + " active customers", s: "online", p: 92 },
+62-      { n: "Accounting & Ledger", v: "5 currency ledgers", s: "online", p: 100 },
+63-      { n: "Payments & Settlement", v: "NIP · SWIFT · NIBSS", s: "online", p: 94 },
+64-      { n: "Trading & Investment", v: "PGC · GPSC · FX", s: "online", p: 88 },
+65-      { n: "Market Intelligence", v: "Live feeds", s: "online", p: 90 },
+66-      { n: "Communication & Chat", v: st.chats.length + " threads", s: "online", p: 97 },
+67-      { n: "Security & Compliance", v: st.alerts.filter(a => a.status === "open").length + " open alerts", s: "review", p: 84 }
+68-    ];
+69-
+70-    return U.head("Command Center", "Unified operating view across all eight divisions. Founder: Olawale Abdul-ganiyu Adeshina · Adegan95.",
+71-      '<button class="btn btn-ghost btn-sm" data-act="refresh">↻ Refresh</button>' +
+72-      '<button class="btn btn-gold btn-sm" data-act="navigate" data-page="terminal">Open Live Terminal</button>') +
+73-      '<div class="flex gap6" style="margin-bottom:16px;flex-wrap:wrap">' +
+74-      modes.map(m => '<button class="badge ' + (m.id === mode ? "gold" : "") + '" style="cursor:pointer;padding:7px 12px" data-act="switchDash" data-mode="' + m.id + '">' + m.label + " view</button>").join("") +
+75-      "</div>" +
+76-      '<div class="kpi-grid">' +
+77-      U.kpi("Total customer deposits", M(deposits, "NGN"), '<span class="up">▲ 4.8%</span> vs last cycle', "emerald") +
+78-      U.kpi("Active customers", activeCust + " / " + st.customers.length, "Tier 1–3 · KYC monitored") +
+79-      U.kpi("Pending approvals", String(pending.length), pending.length ? '<span class="down">●</span> maker–checker queue' : "Queue clear", "red") +
+80-      U.kpi("Net profit (period)", M(pnl.net, "NGN"), "Trading + fees + FX", "emerald") +
+81-      "</div>" +
+82-      '<div class="dash-grid">' +
+83-      '<div class="card"><div class="card-head"><div><div class="card-title">Deposit & market flow</div><div class="card-sub">Pilgrim Coin price trajectory · 6-second robot cycle</div></div>' +
+84-      '<span class="badge green">LIVE</span></div><canvas id="ovChart" style="width:100%;height:230px"></canvas></div>' +
+85-      '<div class="card"><div class="card-head"><div><div class="card-title">Approval queue</div><div class="card-sub">Dual authorization above ' + M(st.settings.dualAuthThreshold, "NGN") + "</div></div></div>" +

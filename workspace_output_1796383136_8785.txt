@@ -1,0 +1,8 @@
+HTTP/2 302 
+location: https://super.myninja.ai/404
+pragma: no-cache
+cache-control: private, no-cache, no-store, max-age=0, must-revalidate
+date: Fri, 04 Dec 2026 11:18:56 GMT
+x-cache: Miss from cloudfront
+via: 1.1 7d14d4fc1c149f1d429681a4c414c21a.cloudfront.net (CloudFront)
+x-amz-cf-pop: HIO52-P4

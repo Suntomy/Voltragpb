@@ -1,0 +1,42 @@
+991:  const ADMIN_NAV = [
+992-    { group: "Command" },
+993-    { id: "overview", label: "Overview", icon: "◈" },
+994-    { id: "terminal", label: "Live Terminal", icon: "⌁" },
+995-    { id: "customers", label: "Customers", icon: "👥" },
+996-    { id: "accounts", label: "Accounts", icon: "▤" },
+997-    { group: "Money movement" },
+998-    { id: "transactions", label: "Transactions", icon: "⇄" },
+999-    { id: "transfers", label: "Transfers & NIP", icon: "⇢" },
+1000-    { id: "bulk", label: "Bulk Payments", icon: "☰" },
+1001-    { id: "settlement", label: "Settlement", icon: "⚖" },
+1002-    { group: "Finance" },
+1003-    { id: "ledger", label: "General Ledger", icon: "📒" },
+1004-    { id: "statements", label: "Financial Statements", icon: "📑" },
+1005-    { id: "trading", label: "Trading Desk", icon: "📈" },
+1006-    { id: "pnl", label: "Profit & Loss", icon: "％" },
+1007-    { group: "Institution" },
+1008-    { id: "central", label: "Central Banking", icon: "🏛" },
+1009-    { id: "institutions", label: "Institutions", icon: "🏦" },
+1010-    { id: "branches", label: "Branches", icon: "📍" },
+1011-    { id: "compliance", label: "Compliance", icon: "🛡" },
+1012-    { id: "audit", label: "Audit Trail", icon: "🧾" },
+1013-    { group: "Operations" },
+1014-    { id: "wallets", label: "Wallets & Mining", icon: "⛏" },
+1015-    { id: "cards", label: "Card Management", icon: "💳" },
+1016-    { id: "chat", label: "Live Chat", icon: "💬" },
+1017-    { id: "settings", label: "Settings", icon: "⚙" }
+1018-  ];
+1019-
+1020-  const CUSTOMER_NAV = [
+1021-    { group: "Banking" },
+--
+1037:  GP.ADMIN_NAV = ADMIN_NAV;
+1038-  GP.CUSTOMER_NAV = CUSTOMER_NAV;
+1039-  GP.pages = {};
+1040-  GP.after = {};
+1041-
+1042-  GP.currentPage = "overview";
+1043-
+1044-  GP.navigate = function (page) {
+===
+453:        mainBalance: 18900000, profitBalance: 3750000, lastLogin: iso(0.02 * DAY)

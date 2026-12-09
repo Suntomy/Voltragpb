@@ -1,0 +1,17 @@
+=== BROWSER STATE ===
+URL: http://localhost:8090/
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+=== BROWSER STATE ===
+URL: http://localhost:8090/
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+=== BROWSER STATE ===
+URL: http://localhost:8090/
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+=== END ===
+=== END ===
+=== BROWSER STATE ===
+URL: http://localhost:8090/
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: Clicked: #loginBtn
+Warning: Overlay/modal detected - consider using dismiss_overlay
+

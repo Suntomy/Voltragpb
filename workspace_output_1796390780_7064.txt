@@ -1,0 +1,79 @@
+    var st = S();
+    var net = f.querySelector("#rcNet").value;
+    var phone = f.querySelector("#rcPhone").value.trim();
+    var amt = Number(f.querySelector("#rcAmt").value);
+    if (!(amt >= 50)) throw new Error("Minimum recharge is ₦50.");
+    st.recharge.unshift({ network: net, phone: phone, amount: amt, status: "successful", at: GP.now() });
+    GP.recordTx({ type: "recharge", direction: "debit", amount: amt, currency: "NGN", channel: net, beneficiary: phone, narration: net + " recharge" });
+    GP.save(); GP.toast(net + " recharge of " + GP.money(amt, "NGN") + " successful.", "ok"); GP.render();
+  };
+
+  /* ==========================================================================
+     5. NAV + BOOT
+     ========================================================================== */
+  function injectNav() {
+    var nav = GP.ADMIN_NAV;
+    if (!nav || nav.some(function (i) { return i.id === "mining"; })) return;
+    var idx = nav.findIndex(function (i) { return i.id === "wallets"; });
+    var extra = [
+      { id: "mining", label: "Pilgrim Mining", icon: "⛏" },
+      { id: "broker", label: "Broker & CSCS", icon: "🏛" },
+      { id: "payments", label: "USSD · ATM · Recharge", icon: "📱" },
+      { id: "directory", label: "Global Directory", icon: "🌍" },
+      { id: "licensing", label: "Licensing", icon: "📜" },
+      { id: "cloud", label: "Cloud & Robotics", icon: "☁" }
+    ];
+    if (idx >= 0) nav.splice.apply(nav, [idx + 1, 0].concat(extra));
+    else nav.push.apply(nav, extra);
+  }
+
+  function bootExtras() {
+    injectNav();
+    GP.ensureMining();
+    ensureTrading();
+    GP.miningSettle();
+    /* non-stop mining loop */
+    setInterval(function () {
+      var paid = GP.miningSettle();
+      if (paid > 0 && GP.currentPage === "mining") { try { GP.render(); } catch (e) {} }
+    }, 5000);
+    /* auto-start robot trading immediately on deploy */
+    var t = S().trading;
+    if (t && GP.tradingCfg.autoStart && !t.robotStarted) {
+      t.robot = true;
+      t.robotStarted = GP.now();
+      GP.save();
+    }
+    if (w.gpConnectHTML) { try { w.gpConnectHTML(); } catch (e) {} }
+  }
+
+  if (d.readyState === "complete") setTimeout(bootExtras, 400);
+  else w.addEventListener("load", function () { setTimeout(bootExtras, 400); });
+
+  w.GPMining = {
+    state: function () { return GP.ensureMining(); },
+    settle: GP.miningSettle,
+    convert: GP.miningConvert,
+    withdraw: GP.miningWithdraw
+  };
+  w.GPTrading = { cfg: GP.tradingCfg, cycle: GP.robotCycle, transfer: GP.profitTransfer };
+})(window, document);
+-----NAV-----
+308:  GP.pages.mining = function () {
+394:  GP.pages.broker = function () {
+455:  GP.pages.licensing = function () {
+497:  GP.pages.cloud = function () {
+552:  GP.pages.payments = function () {
+625:  GP.pages.directory = function () {
+679:  GP.actions["form:mineConvert"] = function (f) {
+682:  GP.actions["form:mineWithdraw"] = function (f) {
+685:  GP.actions["form:profitMove"] = function (f) {
+718:  GP.actions["form:regApply"] = function (f) {
+757:  GP.actions["form:ussdSend"] = function (f) {
+767:  GP.actions["form:atmWithdraw"] = function (f) {
+777:  GP.actions["form:recharge"] = function (f) {
+791:  function injectNav() {
+807:  function bootExtras() {
+808:    injectNav();
+827:  if (d.readyState === "complete") setTimeout(bootExtras, 400);
+828:  else w.addEventListener("load", function () { setTimeout(bootExtras, 400); });

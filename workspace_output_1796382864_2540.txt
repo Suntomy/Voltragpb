@@ -1,0 +1,25 @@
+  [15] a "Ledger" -> #platform
+  [16] a "Payments" -> #platform
+  [17] a "Forex" -> #markets
+  [18] a "Crypto" -> #markets
+  [19] a "Pilgrim Coin" -> #markets
+  [20] a "Shares" -> #markets
+  [21] a "Internet Banking" -> #
+  [22] a "Open Account" -> #
+  [23] a "Admin Portal" -> #
+  [24] a "Security" -> #security
+  [25] button "✕"
+  [26] button "Customer"
+  [27] button "Administrator"
+  [28] input
+  [29] input type="password"
+  [30] button type="button" "SHOW"
+  [31] button type="submit" "Secure Sign In"
+  [43] button "New to Global Pilgrim? Open an account"
+
+Accessibility tree:
+Page text: GP Global Pilgrim Bank Plc UNIVERSAL FINANCIAL NETWORK Platform Currencies Markets Security Contact Internet Banking Admin Portal PGC 0.5000 +1.20% GPSC 5.0000 +0.40% BTC/USD 96,420 +0.62% XAU/USD 2,640.8 -0.18% EUR/USD 1.0862 +0.09% GBP/USD 1.2714 -0.12% NAS100 20,850.4 +0.38% USOIL 71.42 +0.74% PGC 0.5000 +1.20% GPSC 5.0000 +0.40% BTC/USD 96,420 +0.62% XAU/USD 2,640.8 -0.18% EUR/USD 1.0862 +0.09% GBP/USD 1.2714 -0.12% NAS100 20,850.4 +0.38% USOIL 71.42 +0.74% LIVE NETWORK · 6G-001 ENABLED One bank. Every market. One universal ledger. Global Pilgrim Universal Banking & Financial Market System unites central-bank administration, commercial core banking, a strict double-entry general ledger, NIP-style interbank settlement, multi-currency domiciliary accounts, global trading, market intelligence and institutional-grade security inside a single operating platform. Open an Account → Sign in to Banking 5 CURRENCY LEDGERS 8 OPERATING DIVISIONS 24/7 ROBOT TRADING 100% BALANCED JOURNALS Olawale Abdul-ganiyu Adeshina Alias: “Adegan95” FOUNDER · CHAIRMAN · OWNER Global Pilgrim Bank Plc Bureau De Change Markets & Settlement GLOBAL PILGRIM FOUNDER'S SEAL ★★★★★ INTEGRATED PLATFORM Eight divisions. One financial operating system. Every module shares the same customer registry, currency ledgers, audit trail and event stream — so a deposit, a trade and a settlement instruction all reconcile against the same books. 01 🏛️ Central Banking Institution registry, supervision, monetary policy records, reserves, treasury and financial stability oversight. 02 🏦 Commercial Banking Onboarding, KYC, NUBAN accounts, deposits, withdrawals, loans, fixed deposits and statements. 03 📒 Accounting & Ledger Chart of accounts, journal entries, trial balance, balance sheet, income statement and period close. 04 🔁 Payments & Settlement NIP-style name enquiry, interbank routing, fees, status queries, reversals and net settlement. 05 📈 Trading & Investment Forex, crypto, metals, energy, equities, indices a
+
+Screenshot: /workspace/.screenshots/step_002.png
+Use see-image to view: /workspace/.screenshots/step_002.png
+=== END ===

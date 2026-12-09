@@ -1,0 +1,298 @@
+  GP.lineChart = function (canvas, series, opts) {
+    if (!canvas) return;
+    opts = opts || {};
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || 500, h = rect.height || 220;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = { l: 8, r: 8, t: 14, b: 20 };
+    const all = series.flatMap(s => s.data);
+    let min = Math.min.apply(null, all), max = Math.max.apply(null, all);
+    if (min === max) { min -= 1; max += 1; }
+    const range = max - min;
+    min -= range * 0.12; max += range * 0.12;
+
+    ctx.strokeStyle = "rgba(148,178,255,.10)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + (h - pad.t - pad.b) * (i / 4);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    }
+
+    series.forEach(s => {
+      const pts = s.data;
+      if (!pts.length) return;
+      const x = i => pad.l + (w - pad.l - pad.r) * (i / Math.max(1, pts.length - 1));
+      const y = v => pad.t + (h - pad.t - pad.b) * (1 - (v - min) / (max - min));
+      const grad = ctx.createLinearGradient(0, pad.t, 0, h - pad.b);
+      grad.addColorStop(0, s.fill || "rgba(232,182,76,.28)");
+      grad.addColorStop(1, "rgba(232,182,76,0)");
+      ctx.beginPath();
+      ctx.moveTo(x(0), y(pts[0]));
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(x(i), y(pts[i]));
+      ctx.lineTo(x(pts.length - 1), h - pad.b);
+      ctx.lineTo(x(0), h - pad.b);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(x(0), y(pts[0]));
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(x(i), y(pts[i]));
+      ctx.strokeStyle = s.color || "#e8b64c";
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+
+      const lastX = x(pts.length - 1), lastY = y(pts[pts.length - 1]);
+      ctx.beginPath(); ctx.arc(lastX, lastY, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = s.color || "#e8b64c"; ctx.fill();
+      ctx.beginPath(); ctx.arc(lastX, lastY, 7, 0, Math.PI * 2);
+      ctx.strokeStyle = (s.color || "#e8b64c") + "55"; ctx.lineWidth = 2; ctx.stroke();
+    });
+  };
+
+  GP.donut = function (canvas, parts) {
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || 180, h = rect.height || 180;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2, r = Math.min(w, h) / 2 - 10;
+    const total = parts.reduce((s, p) => s + p.value, 0) || 1;
+    let a = -Math.PI / 2;
+    parts.forEach(p => {
+      const ang = (p.value / total) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, a, a + ang);
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 14;
+      ctx.lineCap = "butt";
+      ctx.stroke();
+      a += ang;
+    });
+    ctx.beginPath(); ctx.arc(cx, cy, r - 14, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(6,11,22,.9)"; ctx.fill();
+    ctx.fillStyle = "#eaf1ff";
+    ctx.font = "600 13px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("5 Ledgers", cx, cy + 4);
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Navigation                                                         */
+  /* ------------------------------------------------------------------ */
+=====BOOT=====
+  /* ------------------------------------------------------------------ */
+  /* Auth UI                                                            */
+  /* ------------------------------------------------------------------ */
+  let authRole = "customer";
+  let authMode = "login";
+
+  function openAuth(role) {
+    authRole = role === "admin" ? "admin" : "customer";
+    authMode = role === "signup" ? "signup" : "login";
+    const modal = $("#authModal");
+    modal.classList.add("open");
+    document.body.classList.add("locked");
+    setAuthMode(authMode);
+    setAuthRole(authRole);
+    setTimeout(() => { const f = authMode === "signup" ? $("#suFirst") : $("#loginUser"); if (f) f.focus(); }, 120);
+  }
+
+  function closeAuth() {
+    $("#authModal").classList.remove("open");
+    document.body.classList.remove("locked");
+  }
+
+  function setAuthRole(role) {
+    authRole = role;
+    $$(".auth-tab").forEach(t => t.classList.toggle("active", t.dataset.authTab === role));
+    $("#demoCreds").innerHTML = role === "admin"
+      ? "Administrator demo — username <b>adegan95</b> · password <b>Adegan95@2026</b>"
+      : "Customer demo — email <b>customer@pilgrim.bank</b> · password <b>Pilgrim@2026</b>";
+    $("#authTitle").textContent = authMode === "signup" ? "Open your Pilgrim account" : role === "admin" ? "Administrator access" : "Welcome back";
+    $("#authSub").textContent = authMode === "signup"
+      ? "Create a multi-currency account in under a minute."
+      : role === "admin" ? "Privileged access · MFA and audit logging enabled." : "Sign in to your Pilgrim banking workspace.";
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    $("#loginForm").classList.toggle("hidden", mode !== "login");
+    $("#signupForm").classList.toggle("hidden", mode !== "signup");
+    $("#switchAuthMode").textContent = mode === "login" ? "New to Global Pilgrim? Open an account" : "Already have an account? Sign in";
+    $("#authTitle").textContent = mode === "signup" ? "Open your Pilgrim account" : authRole === "admin" ? "Administrator access" : "Welcome back";
+  }
+
+  function initAuth() {
+    $$("[data-open-auth]").forEach(b => b.onclick = e => { e.preventDefault(); openAuth(b.dataset.openAuth); });
+    $("#authClose").onclick = closeAuth;
+    $("#authModal").addEventListener("click", e => { if (e.target.id === "authModal") closeAuth(); });
+    $$(".auth-tab").forEach(t => t.onclick = () => {
+      setAuthRole(t.dataset.authTab);
+      if (authMode === "signup" && t.dataset.authTab === "admin") setAuthMode("login");
+    });
+    $("#switchAuthMode").onclick = () => setAuthMode(authMode === "login" ? "signup" : "login");
+    $$(".pw-toggle").forEach(b => b.onclick = () => {
+      const inp = document.getElementById(b.dataset.pw);
+      inp.type = inp.type === "password" ? "text" : "password";
+      b.textContent = inp.type === "password" ? "SHOW" : "HIDE";
+    });
+
+    $("#loginForm").onsubmit = e => {
+      e.preventDefault();
+      const err = $("#loginError"); err.textContent = "";
+      try {
+        GP.login(authRole, $("#loginUser").value, $("#loginPass").value);
+        closeAuth();
+        GP.currentPage = authRole === "admin" ? "overview" : "home";
+        GP.render();
+        GP.toast("Signed in successfully.");
+        if (authRole === "admin") setTimeout(showDashboardChooser, 450);
+      } catch (ex) { err.textContent = ex.message; }
+    };
+
+    $("#signupForm").onsubmit = e => {
+      e.preventDefault();
+      const err = $("#signupError"); err.textContent = "";
+      try {
+        const first = $("#suFirst").value.trim();
+        const last = $("#suLast").value.trim();
+        const email = $("#suEmail").value.trim();
+        const phone = $("#suPhone").value.trim();
+        const bvn = $("#suBvn").value.trim();
+        const nin = $("#suNin").value.trim();
+        const cur = $("#suCur").value;
+        const type = $("#suType").value;
+        const pass = $("#suPass").value;
+        if (!first || !last) throw new Error("Enter your first and last name.");
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Enter a valid email address.");
+        if (!/^\+?[0-9\s\-]{7,16}$/.test(phone)) throw new Error("Enter a valid phone number.");
+        if (!/^\d{11}$/.test(bvn)) throw new Error("BVN must be exactly 11 digits.");
+        if (!/^\d{11}$/.test(nin)) throw new Error("NIN must be exactly 11 digits.");
+        if (pass.length < 8) throw new Error("Password must be at least 8 characters.");
+        if (state.customers.some(c => c.email.toLowerCase() === email.toLowerCase())) throw new Error("An account with this email already exists.");
+        const id = "CUS-" + (1000 + state.customers.length + 1);
+        const customer = {
+          id, firstName: first, lastName: last, name: first + " " + last,
+          email, phone, bvn, nin, password: pass, type: "Individual", status: "pending",
+          tier: 1, role: "customer", kyc: { bvn: true, nin: true, phone: true, id: false },
+          activationPaid: false, address: "—", occupation: "—", createdAt: GP.now(),
+          avatar: (first[0] + last[0]).toUpperCase()
+        };
+        state.customers.push(customer);
+        const acc = {
+          id: GP.uid("ACC"), number: acctNumber(1000000000 + state.accounts.length + 1),
+          customerId: id, currency: cur, type: type, balance: 0, status: "pending",
+          limit: cur === "NGN" ? 5000000 : 50000, openedAt: GP.now(), branch: "Lagos HQ"
+        };
+        state.accounts.push(acc);
+        state.chats.push({ id: "CHT-" + id.slice(4), customerId: id, updatedAt: GP.now(), messages: [{ from: "admin", text: "Welcome to Global Pilgrim Bank. Your account " + acc.number + " has been created. Fund it from another bank to activate outbound transfers.", at: GP.now() }] });
+        GP.audit(id, "CUSTOMER_ONBOARDED", customer.name + " · " + email + " · " + cur + " " + type);
+        GP.notify("New customer registration", customer.name + " · " + cur + " " + type);
+        GP.save(true);
+        GP.login("customer", email, pass);
+        closeAuth();
+        GP.currentPage = "home";
+        GP.render();
+        GP.toast("Account created. Account number: " + acc.number, "ok");
+        setTimeout(() => GP.toast("Activate your account with an inbound transfer from another bank to unlock outbound payments.", "warn"), 1200);
+      } catch (ex) { err.textContent = ex.message; }
+    };
+  }
+
+  function showDashboardChooser() {
+    const modes = [
+      { id: "general", icon: "◈", name: "General Command Center", desc: "All divisions, KPIs, approvals and live terminal." },
+      { id: "central", icon: "🏛", name: "Central Banking", desc: "Institutions, supervision, reserves and stability." },
+      { id: "commercial", icon: "🏦", name: "Commercial Banking", desc: "Customers, deposits, accounts and credit." },
+      { id: "treasury", icon: "📈", name: "Treasury & Markets", desc: "Trading, settlement, liquidity and P&L." },
+      { id: "compliance", icon: "🛡", name: "Compliance & Audit", desc: "Fraud, limits, audit trail and controls." }
+    ];
+    const body = '<div style="display:grid;gap:10px">' + modes.map(m =>
+      '<button class="quick" style="text-align:left;padding:14px;display:flex;gap:12px;align-items:center" data-mode="' + m.id + '">' +
+      '<span style="font-size:20px">' + m.icon + '</span><span><b style="display:block;font-size:12.5px;color:var(--text)">' + m.name + '</b>' +
+      '<span style="font-size:11px;color:var(--muted)">' + m.desc + "</span></span></button>"
+    ).join("") + "</div>";
+    const d = GP.dialog({
+      title: "Choose your dashboard",
+      sub: "Select the operating view you want to use. You can switch at any time from the overview.",
+      body, wide: true,
+      actions: '<button class="btn btn-ghost btn-sm" data-skip>Use General</button>'
+    });
+    d.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+      state.settings.dashboardMode = b.dataset.mode;
+      GP.save();
+      d.closeDialog();
+      GP.navigate(b.dataset.mode === "general" ? "overview" : b.dataset.mode === "central" ? "central" : b.dataset.mode === "commercial" ? "customers" : b.dataset.mode === "treasury" ? "trading" : "compliance");
+      GP.toast("Dashboard set to " + b.querySelector("b").textContent + ".");
+    });
+    d.querySelector("[data-skip]").onclick = () => { d.closeDialog(); GP.navigate("overview"); };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Boot                                                               */
+  /* ------------------------------------------------------------------ */
+  function initLanding() {
+    const y = $("#year"); if (y) y.textContent = new Date().getFullYear();
+    const nt = $("#navToggle");
+    if (nt) nt.onclick = () => $("#navLinks").classList.toggle("open");
+    $$("#navLinks a").forEach(a => a.onclick = () => $("#navLinks").classList.remove("open"));
+    buildTicker();
+  }
+
+  function initRobotPanel() {
+    const panel = document.getElementById("pilgrim-ai-robot");
+    if (!panel) return;
+    const head = panel.querySelector("#pilgrim-header");
+    if (head) head.addEventListener("click", () => panel.classList.toggle("collapsed"));
+    panel.classList.add("collapsed");
+  }
+
+  function boot() {
+    state = GP.load();
+    initLanding();
+    initAuth();
+    GP.restoreSession();
+    if (GP.session) {
+      GP.currentPage = GP.session.role === "admin" ? "overview" : "home";
+      GP.render();
+    } else {
+      showSite();
+    }
+    setTimeout(initRobotPanel, 400);
+    setInterval(initRobotPanel, 3000);
+
+    window.addEventListener("storage", e => {
+      if (e.key === STORE_KEY && e.newValue) {
+        try {
+          state = JSON.parse(e.newValue);
+          if (GP.session) GP.render();
+        } catch (err) {}
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        const modals = $$(".modal.open");
+        if (modals.length) modals[modals.length - 1].remove();
+        else if ($("#authModal").classList.contains("open")) closeAuth();
+      }
+    });
+
+    console.log("%cGLOBAL PILGRIM UNIVERSAL BANKING", "color:#e8b64c;font-weight:bold;font-size:14px");
+    console.log("v" + VERSION + " · Founder: Olawale Abdul-ganiyu Adeshina (Adegan95)");
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+})();

@@ -1,0 +1,7 @@
+PLATFORM-OK
+CLOUD-OK
+-rw-r--r-- 1 root root  7636 Dec  4 13:24 cloud.js
+-rw-r--r-- 1 root root 49157 Dec  4 13:25 platform.js
+323:<script src="pages_customer.js" defer></script>
+324:<script src="robot.js" defer></script>
+325:</body>

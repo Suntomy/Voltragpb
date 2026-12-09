@@ -1,0 +1,4 @@
+HTTP/2 302 
+location: https://super.myninja.ai/404
+pragma: no-cache
+cache-control: private, no-cache, no-store, max-age=0, must-revalidate

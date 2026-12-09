@@ -1,0 +1,32 @@
+total 3504
+drwxr-xr-x  7 user user   4096 Dec  4 11:09 .
+drwxr-xr-x 20 root root   4096 Nov 20 19:51 ..
+drwxr-xr-x  4 user user   4096 Nov 20 03:29 .agent_hooks
+drwxr-xr-x 10 root root   4096 Dec  4 11:05 .browser_data
+drwxr-xr-x  3 root root   4096 Nov 20 19:49 .psiphon_data
+-rw-r--r--  1 root root 383238 Dec  4 11:02 .trashed-1798966341-Screenshot_2026-12-04-09-51-43-536_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 293498 Dec  4 11:01 .trashed-1798973578-Screenshot_2026-12-04-11-01-53-473_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 486601 Dec  4 11:01 .trashed-1798973594-Screenshot_2026-12-04-11-00-35-543_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 300626 Dec  4 11:01 .trashed-1798973613-Screenshot_2026-12-04-11-00-22-907_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 274040 Dec  4 11:01 .trashed-1798973633-Screenshot_2026-12-04-10-59-29-428_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 389220 Dec  4 11:01 .trashed-1798973648-Screenshot_2026-12-04-10-59-14-039_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 420232 Dec  4 11:01 .trashed-1798973668-Screenshot_2026-12-04-10-58-59-462_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 337358 Dec  4 11:01 .trashed-1798973682-Screenshot_2026-12-04-10-58-43-259_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 345517 Dec  4 11:01 .trashed-1798973696-Screenshot_2026-12-04-10-58-31-533_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root  73304 Dec  4 11:06 app.js
+-rw-r--r--  1 root root  21460 Dec  4 11:08 engine.js
+-rw-r--r--  1 root root  19994 Dec  4 11:04 index.html
+drwxr-xr-x  2 root root   4096 Dec  4 11:09 outputs
+-rw-r--r--  1 root root  52835 Dec  4 11:03 owner.jpg
+-rw-r--r--  1 root root  76804 Dec  4 11:09 pages_admin.js
+-rw-r--r--  1 root root  14270 Dec  4 11:07 robot.js
+-rw-r--r--  1 root root  38770 Dec  4 11:04 styles.css
+drwxr-xr-x  2 root root   4096 Dec  4 11:09 summarized_conversations
+-rw-r--r--  1 root root    774 Dec  4 11:02 todo.md
+  1405 app.js
+   445 engine.js
+  1036 pages_admin.js
+   251 robot.js
+   321 index.html
+   652 styles.css
+  4110 total

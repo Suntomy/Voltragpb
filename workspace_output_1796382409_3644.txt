@@ -1,0 +1,362 @@
+/* ============================================================================
+   GLOBAL PILGRIM UNIVERSAL BANKING & FINANCIAL MARKET SYSTEM
+   app.js — Core engine: state, double-entry ledger, auth, router, shell
+   Founder & Owner: Olawale Abdul-ganiyu Adeshina ("Adegan95")
+   ============================================================================ */
+(function () {
+  "use strict";
+
+  const GP = window.GP = window.GP || {};
+  const VERSION = "1.0.0";
+  const STORE_KEY = "gp_universal_bank_v1";
+  const SESSION_KEY = "gp_session_v1";
+
+  /* ------------------------------------------------------------------ */
+  /* Utilities                                                          */
+  /* ------------------------------------------------------------------ */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  GP.$ = $; GP.$$ = $$;
+
+  GP.esc = function (v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  };
+
+  GP.uid = function (p) {
+    return (p || "ID") + "-" + Date.now().toString(36).toUpperCase() +
+      Math.random().toString(36).slice(2, 6).toUpperCase();
+  };
+
+  GP.ref = function () {
+    const d = new Date();
+    const ymd = d.getFullYear().toString() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+    return "GP" + ymd + Math.floor(100000 + Math.random() * 900000);
+  };
+
+  GP.now = () => new Date().toISOString();
+
+  GP.fmtDate = function (iso, withTime) {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (isNaN(d)) return "—";
+    const date = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    if (!withTime) return date;
+    return date + " · " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  };
+
+  const CUR = {
+    NGN: { sym: "₦", name: "Nigerian Naira", flag: "🇳🇬", country: "Nigeria" },
+    USD: { sym: "$", name: "US Dollar", flag: "🇺🇸", country: "United States" },
+    GBP: { sym: "£", name: "Pound Sterling", flag: "🇬🇧", country: "United Kingdom" },
+    CNY: { sym: "¥", name: "Chinese Yuan", flag: "🇨🇳", country: "China" },
+    EUR: { sym: "€", name: "Euro", flag: "🇪🇺", country: "European Union" }
+  };
+  GP.CUR = CUR;
+
+  GP.money = function (amount, cur) {
+    cur = cur || "NGN";
+    const c = CUR[cur] || { sym: cur + " " };
+    const n = Number(amount || 0);
+    return c.sym + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  GP.num = n => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  GP.pct = n => (n >= 0 ? "+" : "") + Number(n || 0).toFixed(2) + "%";
+
+  GP.toast = function (msg, type) {
+    const box = $("#toasts");
+    if (!box) return;
+    const el = document.createElement("div");
+    el.className = "toast " + (type || "ok");
+    el.innerHTML = '<span>' + (type === "err" ? "⚠️" : type === "warn" ? "🔔" : "✅") + "</span><div>" + GP.esc(msg) + "</div>";
+    box.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transform = "translateX(30px)";
+      el.style.transition = ".3s";
+      setTimeout(() => el.remove(), 320);
+    }, 4200);
+  };
+
+  GP.download = function (filename, content, mime) {
+    const blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Static reference data                                              */
+  /* ------------------------------------------------------------------ */
+  const BANKS = [
+    { name: "Global Pilgrim Bank", code: "999001", swift: "GPBKNGLA" },
+    { name: "Access Bank", code: "044", swift: "ABNGNGLA" },
+    { name: "Zenith Bank", code: "057", swift: "ZEIBNGLA" },
+    { name: "Guaranty Trust Bank", code: "058", swift: "GTBINGLA" },
+    { name: "United Bank for Africa", code: "033", swift: "UNAFNGLA" },
+    { name: "First Bank of Nigeria", code: "011", swift: "FBNINGLA" },
+    { name: "Union Bank", code: "032", swift: "UBNINGLA" },
+    { name: "Fidelity Bank", code: "070", swift: "FIDTNGLA" },
+    { name: "Stanbic IBTC Bank", code: "221", swift: "SBICNGLA" },
+    { name: "Wema Bank", code: "035", swift: "WEMANGLA" },
+    { name: "Polaris Bank", code: "076", swift: "PLRSNGLA" },
+    { name: "Kuda Microfinance Bank", code: "50211", swift: "KUDAINGA" },
+    { name: "OPay Digital Services", code: "999992", swift: "OPAYNGLA" },
+    { name: "PalmPay", code: "999991", swift: "PALMNGLA" },
+    { name: "Moniepoint MFB", code: "50515", swift: "MONINGLA" },
+    { name: "Citibank Nigeria", code: "023", swift: "CITINGLA" },
+    { name: "Standard Chartered", code: "068", swift: "SCBLNGLA" },
+    { name: "Ecobank Nigeria", code: "050", swift: "ECOCNGLA" }
+  ];
+  GP.BANKS = BANKS;
+
+  const COA = {
+    "1000": { name: "Cash & Settlement Assets", type: "asset" },
+    "1010": { name: "Central Bank Settlement Account", type: "asset" },
+    "1100": { name: "NIP / Payment Switch Clearing", type: "asset" },
+    "1200": { name: "Trading & Market Clearing", type: "asset" },
+    "1300": { name: "Loans & Advances", type: "asset" },
+    "1500": { name: "Fixed Assets", type: "asset" },
+    "2000": { name: "Customer Deposit Liabilities", type: "liability" },
+    "2100": { name: "Interbank Payable", type: "liability" },
+    "2200": { name: "Customer Trading Profit Payable", type: "liability" },
+    "3000": { name: "Share Capital", type: "equity" },
+    "3100": { name: "Retained Earnings", type: "equity" },
+    "4000": { name: "Fees & Commission Income", type: "income" },
+    "4100": { name: "Trading & Market Income", type: "income" },
+    "4200": { name: "Interest Income", type: "income" },
+    "4300": { name: "Foreign Exchange Gains", type: "income" },
+    "5000": { name: "Operating Expenses", type: "expense" },
+    "5100": { name: "Staff Costs", type: "expense" },
+    "5200": { name: "Infrastructure & Technology", type: "expense" }
+  };
+  GP.COA = COA;
+=====TAIL=====
+    ctx.beginPath(); ctx.arc(cx, cy, r - 14, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(6,11,22,.9)"; ctx.fill();
+    ctx.fillStyle = "#eaf1ff";
+    ctx.font = "600 13px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("5 Ledgers", cx, cy + 4);
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Navigation                                                         */
+  /* ------------------------------------------------------------------ */
+  const ADMIN_NAV = [
+    { group: "Command" },
+    { id: "overview", label: "Overview", icon: "◈" },
+    { id: "terminal", label: "Live Terminal", icon: "⌁" },
+    { id: "customers", label: "Customers", icon: "👥" },
+    { id: "accounts", label: "Accounts", icon: "▤" },
+    { group: "Money movement" },
+    { id: "transactions", label: "Transactions", icon: "⇄" },
+    { id: "transfers", label: "Transfers & NIP", icon: "⇢" },
+    { id: "bulk", label: "Bulk Payments", icon: "☰" },
+    { id: "settlement", label: "Settlement", icon: "⚖" },
+    { group: "Finance" },
+    { id: "ledger", label: "General Ledger", icon: "📒" },
+    { id: "statements", label: "Financial Statements", icon: "📑" },
+    { id: "trading", label: "Trading Desk", icon: "📈" },
+    { id: "pnl", label: "Profit & Loss", icon: "％" },
+    { group: "Institution" },
+    { id: "central", label: "Central Banking", icon: "🏛" },
+    { id: "institutions", label: "Institutions", icon: "🏦" },
+    { id: "branches", label: "Branches", icon: "📍" },
+    { id: "compliance", label: "Compliance", icon: "🛡" },
+    { id: "audit", label: "Audit Trail", icon: "🧾" },
+    { group: "Operations" },
+    { id: "wallets", label: "Wallets & Mining", icon: "⛏" },
+    { id: "cards", label: "Card Management", icon: "💳" },
+    { id: "chat", label: "Live Chat", icon: "💬" },
+    { id: "settings", label: "Settings", icon: "⚙" }
+  ];
+
+  const CUSTOMER_NAV = [
+    { group: "Banking" },
+    { id: "home", label: "My Dashboard", icon: "◈" },
+    { id: "accounts", label: "Accounts", icon: "▤" },
+    { id: "transfer", label: "Transfer", icon: "⇢" },
+    { id: "transactions", label: "Transactions", icon: "⇄" },
+    { id: "cards", label: "Cards", icon: "💳" },
+    { group: "Wealth" },
+    { id: "trading", label: "Trading", icon: "📈" },
+    { id: "wallets", label: "Wallet Mining", icon: "⛏" },
+    { id: "statements", label: "Statements", icon: "📑" },
+    { group: "Account" },
+    { id: "profile", label: "Profile & KYC", icon: "👤" },
+    { id: "chat", label: "Support Chat", icon: "💬" },
+    { id: "security", label: "Security", icon: "🛡" }
+  ];
+
+  GP.ADMIN_NAV = ADMIN_NAV;
+  GP.CUSTOMER_NAV = CUSTOMER_NAV;
+  GP.pages = {};
+  GP.after = {};
+
+  GP.currentPage = "overview";
+
+  GP.navigate = function (page) {
+    if (!GP.session) return;
+    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+    if (!nav.some(n => n.id === page)) page = GP.session.role === "admin" ? "overview" : "home";
+    GP.currentPage = page;
+    if (GP.terminalStop) GP.terminalStop();
+    GP.render();
+    window.scrollTo(0, 0);
+  };
+
+  GP.pageMeta = function (page) {
+    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+    const item = nav.find(n => n.id === page);
+    const titles = {
+      overview: "Command Center", terminal: "Live Network Terminal", customers: "Customer Management",
+      accounts: "Account Management", transactions: "Transactions", transfers: "Transfers & NIP",
+      bulk: "Bulk Payments", settlement: "Settlement & Clearing", ledger: "General Ledger",
+      statements: "Financial Statements", trading: "Trading Desk", pnl: "Profit & Loss",
+      central: "Central Banking", institutions: "Institution Registry", branches: "Branch Network",
+      compliance: "Compliance & Fraud", audit: "Immutable Audit Trail", wallets: "Wallets & Mining",
+      cards: "Card Management", chat: "Live Chat", settings: "Platform Settings",
+      home: "My Dashboard", transfer: "Transfer Money", profile: "Profile & KYC", security: "Security Center"
+    };
+    return { label: item ? item.label : "Dashboard", title: titles[page] || (item ? item.label : "Dashboard") };
+  };
+
+  GP.buildSidebar = function () {
+    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+    const pending = state.transactions.filter(t => t.status === "pending").length;
+    let html = "";
+    nav.forEach(n => {
+      if (n.group) { html += '<div class="side-label">' + n.group + "</div>"; return; }
+      const cnt = n.id === "transactions" && pending && GP.session.role === "admin" ? '<span class="cnt">' + pending + "</span>" : "";
+      html += '<button class="side-item' + (GP.currentPage === n.id ? " active" : "") + '" data-page="' + n.id + '">' +
+        '<span class="si">' + n.icon + "</span><span>" + n.label + "</span>" + cnt + "</button>";
+    });
+    $("#sideNav").innerHTML = html;
+    $$("#sideNav .side-item").forEach(b => b.onclick = () => {
+      GP.navigate(b.dataset.page);
+      $("#sidebar").classList.remove("open");
+    });
+  };
+
+  GP.render = function () {
+    if (!GP.session) { showSite(); return; }
+    $("#site").classList.add("hidden");
+    $("#app").classList.remove("hidden");
+    document.body.classList.remove("locked");
+
+    const isAdmin = GP.session.role === "admin";
+    const meta = GP.pageMeta(GP.currentPage);
+    $("#pageTitle").textContent = meta.title;
+    $("#crumb").textContent = (isAdmin ? "Administration" : "Global Pilgrim") + " / " + meta.label;
+    $("#userName").textContent = isAdmin ? "Adegan95" : (GP.customer(GP.session.id) || {}).name || "Customer";
+    $("#userRole").textContent = isAdmin ? "Super Admin" : "Customer";
+    $("#userAvatar").textContent = isAdmin ? "OA" : ((GP.customer(GP.session.id) || {}).avatar || "GP");
+    GP.buildSidebar();
+
+    const renderer = GP.pages[GP.currentPage];
+    const content = $("#content");
+    if (renderer) {
+      try {
+        content.innerHTML = '<div class="page">' + renderer() + "</div>";
+      } catch (err) {
+        console.error(err);
+        content.innerHTML = '<div class="page"><div class="card"><div class="card-title red">Page error</div><p class="small muted mt8">' + GP.esc(err.message) + "</p></div></div>";
+      }
+    } else {
+      content.innerHTML = '<div class="page"><div class="card"><div class="card-title">Module under construction</div></div></div>';
+    }
+    if (GP.after[GP.currentPage]) {
+      try { GP.after[GP.currentPage](); } catch (e) { console.warn("afterRender", e); }
+    }
+    bindChrome();
+  };
+
+  function bindChrome() {
+    const menu = $("#menuBtn");
+    if (menu) menu.onclick = () => $("#sidebar").classList.toggle("open");
+    const logout = $("#logoutBtn");
+    if (logout) logout.onclick = () => GP.confirm("Sign out", "End your secure session and return to the public site?", () => GP.logout());
+    const chatBtn = $("#chatBtn");
+    if (chatBtn) chatBtn.onclick = () => GP.navigate("chat");
+    const notifBtn = $("#notifBtn");
+    if (notifBtn) notifBtn.onclick = showNotifications;
+  }
+
+  function showNotifications() {
+    const items = state.notifications.slice(0, 12);
+    const body = items.length ? items.map(n =>
+      '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="font-size:12.5px">' + GP.esc(n.title) + "</b>" +
+      '<div class="tiny muted" style="margin-top:3px;line-height:1.5">' + GP.esc(n.detail) + "</div>" +
+      '<div class="tiny" style="color:var(--muted-2);margin-top:3px">' + GP.fmtDate(n.at, true) + "</div></div>"
+    ).join("") : '<div class="empty">No notifications.</div>';
+    const d = GP.dialog({
+      title: "Notifications",
+      sub: "Alerts, approvals and system events",
+      body: body,
+      actions: '<button class="btn btn-ghost btn-sm" data-readall>Mark all read</button><button class="btn btn-gold btn-sm" data-close2>Close</button>'
+    });
+    d.querySelector("[data-readall]").onclick = () => { state.notifications.forEach(n => n.read = true); GP.save(); d.closeDialog(); GP.toast("All notifications marked read."); };
+    d.querySelector("[data-close2]").onclick = () => d.closeDialog();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Public site                                                        */
+  /* ------------------------------------------------------------------ */
+  function showSite() {
+    $("#site").classList.remove("hidden");
+    $("#app").classList.add("hidden");
+    document.body.classList.remove("locked");
+  }
+
+  function buildTicker() {
+    const track = $("#tickerTrack");
+    if (!track) return;
+    const items = [
+      { s: "PGC", p: state.trading.pgcPrice || 0.5, c: 1.2 },
+      { s: "GPSC", p: 5, c: 0.4 },
+      { s: "BTC/USD", p: 96420, c: 0.62 },
+      { s: "XAU/USD", p: 2640.8, c: -0.18 },
+      { s: "EUR/USD", p: 1.0862, c: 0.09 },
+      { s: "GBP/USD", p: 1.2714, c: -0.12 },
+      { s: "NAS100", p: 20850.4, c: 0.38 },
+      { s: "USOIL", p: 71.42, c: 0.74 }
+    ];
+    const html = items.concat(items).map(i =>
+      '<span class="ticker-item">' + i.s + " <b>" + (i.p < 10 ? i.p.toFixed(4) : i.p.toLocaleString("en-US", { maximumFractionDigits: 2 })) +
+      '</b> <span class="' + (i.c >= 0 ? "green" : "red") + '">' + GP.pct(i.c) + "</span></span>"
+    ).join("");
+    track.innerHTML = html;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Global actions (delegated)                                         */
+  /* ------------------------------------------------------------------ */
+  GP.actions = {};
+
+  GP.act = function (name, el, ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const fn = GP.actions[name];
+    if (!fn) { console.warn("Unknown action", name); return; }
+    try { fn(el, ev); }
+    catch (err) { console.error(err); GP.toast(err.message || "Action failed", "err"); }
+  };
+
+  GP.actions.openAuth = function (el) {
+    openAuth(el.dataset.openAuth || "customer");
+  };
+  GP.actions.navigate = function (el) { GP.navigate(el.dataset.page); };
+  GP.actions.logout = function () { GP.confirm("Sign out", "End your secure session?", () => GP.logout()); };
+  GP.actions.reset = function () {
+    GP.confirm("Reset demo data", "This clears all local data and restores the seeded demonstration state. Continue?", () => GP.reset(), true);
+  };
+  GP.actions.print = function () { window.print(); };
+
+  /* ------------------------------------------------------------------ */

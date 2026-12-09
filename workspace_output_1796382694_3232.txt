@@ -1,0 +1,5 @@
+8:<meta name="description" content="Global Pilgrim Universal Banking & Financial Market System — central banking administration, commercial core banking, double-entry ledger, payments & settlement, trading, market intelligence, security and compliance.">
+13:<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+318:<script src="robot.js" defer></script>
+319:<script src="app.js" defer></script>
+320:</body>

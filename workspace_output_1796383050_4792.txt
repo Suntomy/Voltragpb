@@ -1,0 +1,7 @@
+=== BROWSER STATE ===
+URL: http://localhost:8090/
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+=== BROWSER STATE ===
+URL: http://localhost:8090/
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: JS result: true | 1

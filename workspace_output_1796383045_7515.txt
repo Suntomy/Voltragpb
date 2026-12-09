@@ -1,0 +1,8 @@
+=== BROWSER STATE ===
+URL: http://localhost:8090/
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: JS result: overview:ok | terminal:ok | customers:ok | accounts:ok | transactions:ok | transfers:ok | bulk:ok | settlement:ok | ledger:ok | statements:ok | trading:ok | pnl:ok | central:ok | institutions:ok | branches:ok | compliance:ok | audit:ok | wallets:ok | cards:ok | settings:ok | home:ok | transfer:ok | profile:ok | security:ok | chat:ok
+Warning: Overlay/modal detected - consider using dismiss_overlay
+
+Interactive elements (37):
+  [25] button "✕"

@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "service": "Global Pilgrim Universal Banking & Financial Market System",
+  "version": "1.0.0",
+  "uptimeSeconds": 2,
+  "startedAt": "2026-12-04T11:13:09.570Z",
+  "node": "v22.23.5",
+  "divisions": 8,
+  "currencies": [
+    "USD",
+    "GBP",
+    "CNY",
+    "NGN",
+    "EUR"
+  ]
+}
+---
+{
+  "ok": true,
+  "at": "2026-12-04T11:13:11.199Z",
+  "reply": "The general ledger is strictly double-entry and single-currency per journal. Debits must equal credits in the same currency before posting; otherwise the entry is rejected. The trial balance aggregates all accounts by currency, and the balance sheet and P&L are derived from the same postings — never entered twice."
+}

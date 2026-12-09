@@ -1,0 +1,8 @@
+199:      '<div id="pilgrim-header"><span class="pg-dot"></span><b>GLOBAL PILGRIM AI</b><span id="pilgrim-status">READY</span><span class="pg-min">▾</span></div>' +
+200:      '<div id="pilgrim-output"></div>' +
+201:      '<div class="pilgrim-actions">' +
+202:      '<input id="pilgrim-input" type="text" placeholder="Ask the Pilgrim intelligence core…" autocomplete="off">' +
+203:      '<button id="pilgrim-send" title="Send">➤</button>' +
+204:      '<button id="pilgrim-correct" title="Review page">✓</button>' +
+205:      '<button id="pilgrim-analyse" title="Analyse page">◫</button>' +
+236:    row.innerHTML = '<span class="pg-t">' + now() + "</span><span class=\"pg-x\">" + esc(text) + "</span>";

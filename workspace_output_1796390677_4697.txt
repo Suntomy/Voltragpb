@@ -1,0 +1,33 @@
+140:  GP.robotCycle = function () {
+153:      if (rising && !pos) GP.openPosition(target.id, inst.symbol, 20);
+154:      else if (!rising && pos) GP.closePosition(pos.id);
+159:  GP.openPosition = function (customerId, symbol, qty) {
+188:  GP.closePosition = function (positionId) {
+225:  GP.startTrading = function () {
+230:      if (st.trading.robot) GP.robotCycle(); else GP.marketTick();
+444:  GP.startTrading();
+===
+  GP.robotCycle = function () {
+    const st = GP.state();
+    if (!st || !st.trading || !st.trading.robot) return;
+    GP.marketTick();
+    const pgc = st.instruments.find(i => i.symbol === "PGC");
+    const gpsc = st.instruments.find(i => i.symbol === "GPSC");
+    [pgc, gpsc].forEach(inst => {
+      if (!inst) return;
+      const rising = inst.price >= inst.prev;
+      const owners = st.customers.filter(c => c.status === "active" && c.role !== "owner");
+      const target = owners[0] || st.customers[0];
+      if (!target) return;
+      const pos = (st.trading.positions || []).find(p => p.customerId === target.id && p.symbol === inst.symbol);
+      if (rising && !pos) GP.openPosition(target.id, inst.symbol, 20);
+      else if (!rising && pos) GP.closePosition(pos.id);
+    });
+    GP.save();
+  };
+      if (st.trading.robot) GP.robotCycle(); else GP.marketTick();
+      if (["trading", "overview", "pnl", "home"].includes(GP.currentPage)) {
+        if (GP.after[GP.currentPage]) { try { GP.after[GP.currentPage](); } catch (e) {} }
+      }
+    }, 6000);
+  };

@@ -1,0 +1,67 @@
+  PilgrimRobot.prototype.monitorPage = function () {
+    var self = this;
+    if (this.timer) clearInterval(this.timer);
+    this.timer = setInterval(function () {
+      if (!self.panel || !d.body.contains(self.panel)) { clearInterval(self.timer); self.timer = null; return; }
+      var pending = w.GP && w.GP.state ? w.GP.state().transactions.filter(function (t) { return t.status === "pending"; }).length : 0;
+      if (pending && self.status) self.status.textContent = T.online + " · " + pending + " pending";
+    }, 6000);
+  };
+
+  PilgrimRobot.prototype.createInterface = function () {
+    if (d.getElementById("pilgrim-ai-robot")) { this.panel = d.getElementById("pilgrim-ai-robot"); this.output = d.getElementById("pilgrim-output"); this.input = d.getElementById("pilgrim-input"); this.status = d.getElementById("pilgrim-status"); return; }
+    var p = el("div", { id: "pilgrim-ai-robot", class: "collapsed", "aria-label": "Global Pilgrim AI assistant" });
+    p.innerHTML =
+      '<div id="pilgrim-header"><span class="pg-dot"></span><b>GLOBAL PILGRIM AI</b><span id="pilgrim-status">READY</span><span class="pg-min">▾</span></div>' +
+      '<div id="pilgrim-output"></div>' +
+      '<div class="pilgrim-actions">' +
+      '<input id="pilgrim-input" type="text" placeholder="Ask the Pilgrim intelligence core…" autocomplete="off">' +
+      '<button id="pilgrim-send" title="Send">➤</button>' +
+      '<button id="pilgrim-correct" title="Review page">✓</button>' +
+      '<button id="pilgrim-analyse" title="Analyse page">◫</button>' +
+      '</div>';
+    d.body.appendChild(p);
+    this.panel = p;
+    this.output = d.getElementById("pilgrim-output");
+    this.input = d.getElementById("pilgrim-input");
+    this.status = d.getElementById("pilgrim-status");
+    var self = this;
+    d.getElementById("pilgrim-header").addEventListener("click", function () { p.classList.toggle("collapsed"); });
+    d.getElementById("pilgrim-send").addEventListener("click", function () { var v = self.input.value.trim(); if (v) { self.input.value = ""; self.ask(v); } });
+    this.input.addEventListener("keydown", function (e) { if (e.key === "Enter") { var v = self.input.value.trim(); if (v) { self.input.value = ""; self.ask(v); } } });
+    d.getElementById("pilgrim-correct").addEventListener("click", function () { self.correct(); });
+    d.getElementById("pilgrim-analyse").addEventListener("click", function () { self.analysePage(); });
+    this.write("system", "Global Pilgrim AI Robot v1.0.0 initialised. Ask about balances, the ledger, approvals, trading or compliance.");
+  };
+
+  PilgrimRobot.prototype.run = function () {
+    this.start();
+    this.monitorPage();
+    return this;
+  };
+
+  PilgrimRobot.prototype.showStatus = function (s) {
+    this.state = s;
+    if (this.status) this.status.textContent = s;
+    if (this.panel) this.panel.setAttribute("data-state", String(s).toLowerCase());
+  };
+
+  PilgrimRobot.prototype.write = function (who, text) {
+    if (!this.output) return;
+    var row = el("div", { class: "pg-row " + who });
+    row.innerHTML = '<span class="pg-t">' + now() + "</span><span class=\"pg-x\">" + esc(text) + "</span>";
+    this.output.appendChild(row);
+    this.output.scrollTop = this.output.scrollHeight;
+    while (this.output.children.length > 60) this.output.removeChild(this.output.firstChild);
+  };
+
+  w.PilgrimRobot = PilgrimRobot;
+  w.pilgrimRobot = new PilgrimRobot();
+
+  function boot() {
+    if (w.GP && w.GP.session) return;
+    w.pilgrimRobot.run();
+  }
+  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 700); });
+  else setTimeout(boot, 700);
+})(window, document);

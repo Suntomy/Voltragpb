@@ -1,0 +1,59 @@
+867:  GP.dialog = function (opts) {
+868-    const wrap = document.createElement("div");
+869-    wrap.className = "modal open";
+870-    wrap.style.zIndex = "500";
+871-    wrap.innerHTML =
+872-      '<div class="modal-card" style="width:min(' + (opts.wide ? "720px" : "480px") + ',100%)">' +
+873-      '<button class="modal-close" data-close>✕</button>' +
+874-      '<h3 style="font-family:var(--display);font-size:18px;margin-bottom:6px">' + GP.esc(opts.title || "") + "</h3>" +
+875-      (opts.sub ? '<p class="small muted" style="margin-bottom:16px">' + GP.esc(opts.sub) + "</p>" : "") +
+876-      '<div data-body>' + (opts.body || "") + "</div>" +
+877-      '<div class="flex gap10 mt16" style="justify-content:flex-end" data-actions>' + (opts.actions || "") + "</div>" +
+878-      "</div>";
+879-    document.body.appendChild(wrap);
+--
+1180:  GP.actions = {};
+1181-
+1182:  GP.act = function (name, el, ev) {
+1183-    if (ev && ev.preventDefault) ev.preventDefault();
+1184-    const fn = GP.actions[name];
+1185-    if (!fn) { console.warn("Unknown action", name); return; }
+1186-    try { fn(el, ev); }
+1187-    catch (err) { console.error(err); GP.toast(err.message || "Action failed", "err"); }
+1188-  };
+1189-
+1190-  GP.actions.openAuth = function (el) {
+1191-    openAuth(el.dataset.openAuth || "customer");
+1192-  };
+1193-  GP.actions.navigate = function (el) { GP.navigate(el.dataset.page); };
+1194-  GP.actions.logout = function () { GP.confirm("Sign out", "End your secure session?", () => GP.logout()); };
+===
+267-  }
+268-
+269:  GP.actions["form:tradeBuy"] = function (f) {
+270-    const cid = f.querySelector("#tbCustomer").value;
+271-    const qty = Number(f.querySelector("#tbQty").value);
+272-    const sym = (GP._tradeSym || "PGC");
+273-    GP.openPosition(cid, sym, qty);
+274-    GP.toast("Buy order executed.");
+275-    GP.render();
+--
+433-  };
+434-
+435:  GP.actions["form:adminAdjust"] = function (f) {
+436-    const st = S();
+437-    const dir = f.querySelector("#aaDir").value;
+438-    const amt = Number(f.querySelector("#aaAmount").value);
+439-    const pin = f.querySelector("#aaPin").value;
+440-    const note = f.querySelector("#aaNote").value || "Treasury adjustment";
+441-    if (!(amt > 0)) throw new Error("Enter a valid amount.");
+--
+503-  };
+504-
+505:  GP.actions["form:instNew"] = function (f) {
+506-    const st = S();
+507-    const name = f.querySelector("#inName").value.trim();
+508-    const code = f.querySelector("#inCode").value.trim();
+509-    if (!name || !code) throw new Error("Institution name and code are required.");
+510-    st.institutions.push({
+511-      id: GP.uid("INS"), name, code, type: f.querySelector("#inType").value,

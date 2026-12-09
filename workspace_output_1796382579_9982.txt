@@ -1,0 +1,86 @@
+    ctx.fillText("5 Ledgers", cx, cy + 4);
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Navigation                                                         */
+  /* ------------------------------------------------------------------ */
+  const ADMIN_NAV = [
+    { group: "Command" },
+    { id: "overview", label: "Overview", icon: "◈" },
+    { id: "terminal", label: "Live Terminal", icon: "⌁" },
+    { id: "customers", label: "Customers", icon: "👥" },
+    { id: "accounts", label: "Accounts", icon: "▤" },
+    { group: "Money movement" },
+    { id: "transactions", label: "Transactions", icon: "⇄" },
+    { id: "transfers", label: "Transfers & NIP", icon: "⇢" },
+    { id: "bulk", label: "Bulk Payments", icon: "☰" },
+    { id: "settlement", label: "Settlement", icon: "⚖" },
+    { group: "Finance" },
+    { id: "ledger", label: "General Ledger", icon: "📒" },
+    { id: "statements", label: "Financial Statements", icon: "📑" },
+    { id: "trading", label: "Trading Desk", icon: "📈" },
+    { id: "pnl", label: "Profit & Loss", icon: "％" },
+    { group: "Institution" },
+    { id: "central", label: "Central Banking", icon: "🏛" },
+    { id: "institutions", label: "Institutions", icon: "🏦" },
+    { id: "branches", label: "Branches", icon: "📍" },
+    { id: "compliance", label: "Compliance", icon: "🛡" },
+    { id: "audit", label: "Audit Trail", icon: "🧾" },
+    { group: "Operations" },
+    { id: "wallets", label: "Wallets & Mining", icon: "⛏" },
+    { id: "cards", label: "Card Management", icon: "💳" },
+    { id: "chat", label: "Live Chat", icon: "💬" },
+    { id: "settings", label: "Settings", icon: "⚙" }
+  ];
+
+  const CUSTOMER_NAV = [
+    { group: "Banking" },
+    { id: "home", label: "My Dashboard", icon: "◈" },
+    { id: "accounts", label: "Accounts", icon: "▤" },
+    { id: "transfer", label: "Transfer", icon: "⇢" },
+    { id: "transactions", label: "Transactions", icon: "⇄" },
+    { id: "cards", label: "Cards", icon: "💳" },
+    { group: "Wealth" },
+    { id: "trading", label: "Trading", icon: "📈" },
+    { id: "wallets", label: "Wallet Mining", icon: "⛏" },
+    { id: "statements", label: "Statements", icon: "📑" },
+    { group: "Account" },
+    { id: "profile", label: "Profile & KYC", icon: "👤" },
+    { id: "chat", label: "Support Chat", icon: "💬" },
+    { id: "security", label: "Security", icon: "🛡" }
+  ];
+
+  GP.ADMIN_NAV = ADMIN_NAV;
+  GP.CUSTOMER_NAV = CUSTOMER_NAV;
+  GP.pages = {};
+  GP.after = {};
+
+  GP.currentPage = "overview";
+
+  GP.navigate = function (page) {
+    if (!GP.session) return;
+    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+    if (!nav.some(n => n.id === page)) page = GP.session.role === "admin" ? "overview" : "home";
+    GP.currentPage = page;
+    if (GP.terminalStop) GP.terminalStop();
+    GP.render();
+    window.scrollTo(0, 0);
+  };
+
+  GP.pageMeta = function (page) {
+    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+    const item = nav.find(n => n.id === page);
+    const titles = {
+      overview: "Command Center", terminal: "Live Network Terminal", customers: "Customer Management",
+      accounts: "Account Management", transactions: "Transactions", transfers: "Transfers & NIP",
+      bulk: "Bulk Payments", settlement: "Settlement & Clearing", ledger: "General Ledger",
+      statements: "Financial Statements", trading: "Trading Desk", pnl: "Profit & Loss",
+      central: "Central Banking", institutions: "Institution Registry", branches: "Branch Network",
+      compliance: "Compliance & Fraud", audit: "Immutable Audit Trail", wallets: "Wallets & Mining",
+      cards: "Card Management", chat: "Live Chat", settings: "Platform Settings",
+      home: "My Dashboard", transfer: "Transfer Money", profile: "Profile & KYC", security: "Security Center"
+    };
+    return { label: item ? item.label : "Dashboard", title: titles[page] || (item ? item.label : "Dashboard") };
+  };
+
+  GP.buildSidebar = function () {

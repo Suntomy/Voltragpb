@@ -1,0 +1,32 @@
+68:  GP.pct = n => (n >= 0 ? "+" : "") + Number(n || 0).toFixed(2) + "%";
+69-
+70-  GP.toast = function (msg, type) {
+71-    const box = $("#toasts");
+72-    if (!box) return;
+73-    const el = document.createElement("div");
+74-    el.className = "toast " + (type || "ok");
+75-    el.innerHTML = '<span>' + (type === "err" ? "⚠️" : type === "warn" ? "🔔" : "✅") + "</span><div>" + GP.esc(msg) + "</div>";
+76-    box.appendChild(el);
+--
+85:  GP.download = function (filename, content, mime) {
+86-    const blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+87-    const a = document.createElement("a");
+88-    a.href = URL.createObjectURL(blob);
+89-    a.download = filename;
+90-    document.body.appendChild(a);
+91-    a.click();
+92-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+93-  };
+160:        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+169:        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+178:        kyc: { bvn: true, nin: true, phone: true, id: false }, activationPaid: true,
+187:        kyc: { bvn: false, nin: false, phone: true, id: false }, activationPaid: false,
+196:        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+205:        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+214:        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+310:        toName: "Musa Ibrahim", narration: "Account activation credit", risk: "high",
+693:    if (customer.status !== "active") throw new Error("Account is not active. Complete activation first.");
+694:    if (!customer.activationPaid) throw new Error("Outbound transfers are locked until your account is activated by an inbound transfer from another bank.");
+783:      if (tx.type === "activation") {
+785:        if (c) { c.status = "active"; c.activationPaid = true; GP.accountsOf(c.id).forEach(a => { if (a.status === "pending") a.status = "active"; }); }
+1295:          activationPaid: false, address: "—", occupation: "—", createdAt: GP.now(),

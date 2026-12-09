@@ -1,0 +1,120 @@
+/* ============================================================================
+   GLOBAL PILGRIM — engine.js
+   Shared UI helpers · trading robot · live network terminal · wallet mining
+   ============================================================================ */
+(function () {
+  "use strict";
+  const GP = window.GP;
+  if (!GP) return;
+
+  /* ------------------------------------------------------------------ */
+  /* UI helpers                                                         */
+  /* ------------------------------------------------------------------ */
+  const U = GP.ui = {};
+
+  U.esc = GP.esc;
+
+  U.head = function (title, sub, actions) {
+    return '<div class="page-head"><div><h2>' + GP.esc(title) + "</h2>" +
+      (sub ? "<p>" + GP.esc(sub) + "</p>" : "") + "</div>" +
+      (actions ? '<div class="flex gap10" style="flex-wrap:wrap">' + actions + "</div>" : "") + "</div>";
+  };
+
+  U.kpi = function (label, value, foot, tone) {
+    return '<div class="kpi"><div class="kpi-label"><span>' + GP.esc(label) + "</span>" +
+      '<span class="' + (tone || "gold") + '">●</span></div>' +
+      '<div class="kpi-value">' + value + "</div>" +
+      (foot ? '<div class="kpi-foot">' + foot + "</div>" : "") + "</div>";
+  };
+
+  U.badge = function (status) {
+    const s = String(status || "").toLowerCase();
+    const map = {
+      successful: "green", success: "green", active: "green", approved: "green", licensed: "green",
+      open: "green", posted: "green", online: "green", verified: "green", settled: "green",
+      pending: "amber", review: "amber", processing: "amber", medium: "amber", under_review: "amber",
+      failed: "red", rejected: "red", frozen: "red", restricted: "red", high: "red", blocked: "red",
+      closed: "blue", reviewed: "blue", low: "blue", dormant: "blue"
+    };
+    return '<span class="badge ' + (map[s] || "gold") + '">' + GP.esc(status || "—") + "</span>";
+  };
+
+  U.risk = function (level) {
+    const n = level === "high" ? 3 : level === "medium" ? 2 : 1;
+    let h = '<div class="risk-meter">';
+    for (let i = 0; i < 3; i++) h += '<i class="' + (i < n ? (n === 3 ? "hi" : n === 2 ? "mid" : "on") : "") + '"></i>';
+    return h + "</div>";
+  };
+
+  U.table = function (cols, rows, emptyText) {
+    if (!rows || !rows.length) return '<div class="empty">' + GP.esc(emptyText || "No records found.") + "</div>";
+    return '<div class="table-wrap"><table><thead><tr>' +
+      cols.map(c => "<th" + (c.align ? ' style="text-align:' + c.align + '"' : "") + ">" + GP.esc(c.label || c) + "</th>").join("") +
+      "</tr></thead><tbody>" + rows.map(r => "<tr>" + r.map((cell, i) => {
+        const c = cols[i] || {};
+        return "<td" + (c.align ? ' style="text-align:' + c.align + '"' : "") + ">" + (cell == null ? "—" : cell) + "</td>";
+      }).join("") + "</tr>").join("") + "</tbody></table></div>";
+  };
+
+  U.empty = text => '<div class="empty">' + GP.esc(text || "Nothing here yet.") + "</div>";
+
+  U.stat = function (label, value, tone) {
+    return '<div class="stat-line"><span>' + GP.esc(label) + "</span><b" + (tone ? ' class="' + tone + '"' : "") + ">" + value + "</b></div>";
+  };
+
+  U.avatar = function (name) {
+    const initials = String(name || "GP").split(/\s+/).map(s => s[0]).slice(0, 2).join("").toUpperCase();
+    return '<div class="avatar" style="width:32px;height:32px;font-size:11px">' + GP.esc(initials) + "</div>";
+  };
+
+  U.tabs = function (items, active) {
+    return '<div class="tabs">' + items.map(i =>
+      '<button class="tab' + (i.id === active ? " active" : "") + '" data-act="' + (i.act || "tab") + '" data-tab="' + i.id + '">' + GP.esc(i.label) + "</button>"
+    ).join("") + "</div>";
+  };
+
+  U.field = function (label, inner, hint) {
+    return '<div class="field"><label>' + GP.esc(label) + "</label>" + inner + (hint ? '<div class="form-note">' + GP.esc(hint) + "</div>" : "") + "</div>";
+  };
+
+  U.input = function (id, opts) {
+    opts = opts || {};
+    return '<input class="input" id="' + id + '" type="' + (opts.type || "text") + '"' +
+      (opts.placeholder ? ' placeholder="' + GP.esc(opts.placeholder) + '"' : "") +
+      (opts.value != null ? ' value="' + GP.esc(opts.value) + '"' : "") +
+      (opts.step ? ' step="' + opts.step + '"' : "") + (opts.min != null ? ' min="' + opts.min + '"' : "") + ">";
+  };
+
+  U.select = function (id, options, selected) {
+    return '<select class="input" id="' + id + '">' + options.map(o => {
+      const v = typeof o === "string" ? o : o.value;
+      const l = typeof o === "string" ? o : o.label;
+      return '<option value="' + GP.esc(v) + '"' + (String(v) === String(selected) ? " selected" : "") + ">" + GP.esc(l) + "</option>";
+    }).join("") + "</select>";
+  };
+
+  U.curOptions = () => Object.keys(GP.CUR).map(c => ({ value: c, label: c + " — " + GP.CUR[c].name }));
+
+  U.bankOptions = () => GP.BANKS.map(b => ({ value: b.name, label: b.name + " (" + b.code + ")" }));
+
+  U.flow = function (steps, activeIdx) {
+    return '<div class="steps">' + steps.map((s, i) =>
+      '<div class="step ' + (i < activeIdx ? "done" : i === activeIdx ? "active" : "") + '">' +
+      '<div class="step-dot">' + (i < activeIdx ? "✓" : i + 1) + "</div>" +
+      '<div class="step-body"><b>' + GP.esc(s.title) + "</b><span>" + GP.esc(s.desc) + "</span></div></div>"
+    ).join("") + "</div>";
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Trading engine                                                     */
+  /* ------------------------------------------------------------------ */
+  GP.unrealisedPL = function () {
+    const st = GP.state();
+    if (!st || !st.trading) return 0;
+    return (st.trading.positions || []).reduce((sum, p) => {
+      const inst = st.instruments.find(i => i.symbol === p.symbol);
+      const px = inst ? inst.price : p.entry;
+      return sum + (Number(px) - Number(p.entry)) * Number(p.qty);
+    }, 0);
+  };
+

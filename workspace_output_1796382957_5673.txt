@@ -1,0 +1,12 @@
+=== BROWSER STATE ===
+URL: http://localhost:8090/
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: Clicked: [data-auth-tab=admin]
+Warning: Overlay/modal detected - consider using dismiss_overlay
+
+=== BROWSER STATE ===
+URL: http://localhost:8090/
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: JS result: Administrator access | admin
+Warning: Overlay/modal detected - consider using dismiss_overlay
+

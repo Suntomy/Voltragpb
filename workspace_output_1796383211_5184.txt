@@ -1,0 +1,4 @@
+27:    <div class="nav-links" id="navLinks">
+35:      <button class="btn btn-ghost btn-sm" data-open-auth="customer">Internet Banking</button>
+36:      <button class="btn btn-gold btn-sm" data-open-auth="admin">Admin Portal</button>
+195:      <div><h4>Access</h4><a href="#" data-open-auth="customer">Internet Banking</a><a href="#" data-open-auth="signup">Open Account</a><a href="#" data-open-auth="admin">Admin Portal</a><a href="#security">Security</a></div>

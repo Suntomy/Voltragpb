@@ -1,0 +1,120 @@
+/* ============================================================================
+   GLOBAL PILGRIM — pages_admin.js
+   Administration: overview, terminal, customers, accounts, transactions,
+   transfers & NIP, bulk payments, settlement, general ledger
+   ============================================================================ */
+(function () {
+  "use strict";
+  const GP = window.GP, U = GP.ui, esc = GP.esc;
+  const S = () => GP.state();
+  const M = GP.money;
+  const curOf = a => (GP.CUR[a.currency] || {}).sym || "";
+
+  function acctLabel(a) {
+    const c = GP.customer(a.customerId);
+    return '<div style="font-family:var(--mono);font-size:11.5px">' + esc(a.number) + "</div>" +
+      '<div class="tiny muted">' + esc(c ? c.name : a.customerId) + "</div>";
+  }
+
+  function txRows(list) {
+    return list.map(t => {
+      const c = GP.customer(t.customerId);
+      return [
+        '<div style="font-family:var(--mono);font-size:11px">' + esc(t.ref) + "</div>" +
+        '<div class="tiny muted">' + GP.fmtDate(t.createdAt, true) + "</div>",
+        '<div style="font-size:12px">' + esc(c ? c.name : t.customerId) + "</div>" +
+        '<div class="tiny muted">' + esc(t.channel) + " · " + esc(t.type) + "</div>",
+        '<div style="font-size:12px">' + esc(t.toName || "—") + "</div>" +
+        '<div class="tiny muted">' + esc(t.toBank || "—") + "</div>",
+        '<b style="font-family:var(--mono);font-size:12px;color:' + (t.direction === "in" ? "var(--emerald)" : "var(--text)") + '">' +
+        (t.direction === "in" ? "+" : "−") + M(t.amount, t.currency) + "</b>",
+        U.risk(t.risk),
+        U.badge(t.status),
+        '<div class="flex gap6">' +
+        '<button class="btn btn-ghost btn-xs" data-act="txView" data-id="' + t.id + '">View</button>' +
+        (t.status === "pending" ? '<button class="btn btn-emerald btn-xs" data-act="txApprove" data-id="' + t.id + '">Approve</button>' +
+          '<button class="btn btn-danger btn-xs" data-act="txReject" data-id="' + t.id + '">Reject</button>' : "") +
+        "</div>"
+      ];
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Overview                                                           */
+  /* ------------------------------------------------------------------ */
+  GP.pages.overview = function () {
+    const st = S();
+    const pending = st.transactions.filter(t => t.status === "pending");
+    const deposits = GP.totalDepositsNGN();
+    const pnl = GP.pnl();
+    const activeCust = st.customers.filter(c => c.status === "active").length;
+    const mode = st.settings.dashboardMode || "general";
+
+    const modes = [
+      { id: "general", label: "General" }, { id: "central", label: "Central" },
+      { id: "commercial", label: "Commercial" }, { id: "treasury", label: "Treasury" },
+      { id: "compliance", label: "Compliance" }
+    ];
+
+    const divisions = [
+      { n: "Central Banking", v: "Supervision & reserves", s: "online", p: 96 },
+      { n: "Commercial Banking", v: activeCust + " active customers", s: "online", p: 92 },
+      { n: "Accounting & Ledger", v: "5 currency ledgers", s: "online", p: 100 },
+      { n: "Payments & Settlement", v: "NIP · SWIFT · NIBSS", s: "online", p: 94 },
+      { n: "Trading & Investment", v: "PGC · GPSC · FX", s: "online", p: 88 },
+      { n: "Market Intelligence", v: "Live feeds", s: "online", p: 90 },
+      { n: "Communication & Chat", v: st.chats.length + " threads", s: "online", p: 97 },
+      { n: "Security & Compliance", v: st.alerts.filter(a => a.status === "open").length + " open alerts", s: "review", p: 84 }
+    ];
+
+    return U.head("Command Center", "Unified operating view across all eight divisions. Founder: Olawale Abdul-ganiyu Adeshina · Adegan95.",
+      '<button class="btn btn-ghost btn-sm" data-act="refresh">↻ Refresh</button>' +
+      '<button class="btn btn-gold btn-sm" data-act="navigate" data-page="terminal">Open Live Terminal</button>') +
+      '<div class="flex gap6" style="margin-bottom:16px;flex-wrap:wrap">' +
+      modes.map(m => '<button class="badge ' + (m.id === mode ? "gold" : "") + '" style="cursor:pointer;padding:7px 12px" data-act="switchDash" data-mode="' + m.id + '">' + m.label + " view</button>").join("") +
+      "</div>" +
+      '<div class="kpi-grid">' +
+      U.kpi("Total customer deposits", M(deposits, "NGN"), '<span class="up">▲ 4.8%</span> vs last cycle', "emerald") +
+      U.kpi("Active customers", activeCust + " / " + st.customers.length, "Tier 1–3 · KYC monitored") +
+      U.kpi("Pending approvals", String(pending.length), pending.length ? '<span class="down">●</span> maker–checker queue' : "Queue clear", "red") +
+      U.kpi("Net profit (period)", M(pnl.net, "NGN"), "Trading + fees + FX", "emerald") +
+....
+45:  GP.pages.overview = function () {
+120:  GP.after.overview = function () {
+130:  GP.pages.terminal = function () {
+176:  GP.after.terminal = function () {
+192:  GP.pages.customers = function () {
+238:  GP.pages.accounts = function () {
+277:  GP.pages.transactions = function () {
+311:  GP.pages.transfers = function () {
+358:  GP.pages.bulk = function () {
+385:  GP.pages.settlement = function () {
+426:  GP.pages.ledger = function () {
+465:  GP.actions.refresh = function () { GP.render(); GP.toast("View refreshed."); };
+467:  GP.actions.filterTable = function (q, id) {
+476:  GP.actions.switchDash = function (el) {
+485:  GP.actions.custView = function (el) {
+507:  GP.actions.custApprove = function (el) {
+520:  GP.actions.custFreeze = function (el) {
+534:  GP.actions.custEdit = function (el) {
+567:  GP.actions.custKyc = function (el) {
+579:  GP.actions.custReset = function (el) {
+597:  GP.actions.custNew = function () {
+638:  GP.actions.acctCredit = function (el) { accountAdjust(el.dataset.id, "credit"); };
+639:  GP.actions.acctDebit = function (el) { accountAdjust(el.dataset.id, "debit"); };
+672:  GP.actions.acctFreeze = function (el) {
+683:  GP.actions.acctNew = function () {
+710:  GP.actions.txView = function (el) {
+730:  GP.actions.txApprove = function (el) {
+752:  GP.actions.txReject = function (el) {
+768:  GP.actions.txNew = function () {
+796:  GP.actions.txInvoice = function (el) {
+820:  GP.actions.nameEnquiry = function (el) {
+867:  GP.actions.bulkTemplate = function () {
+885:  GP.actions.bulkValidate = function () {
+901:  GP.actions.bulkRun = function () {
+932:  GP.actions.runSettlement = function () {
+941:  GP.actions.journalNew = function () {
+973:  GP.actions.termCmdQuick = function (el) {
+979:  GP.actions.termRun = function () {
+1020:  GP.actions.exportCsv = function (el) {

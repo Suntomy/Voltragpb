@@ -1,0 +1,110 @@
+      notifications: [
+        { id: "NTF-001", title: "Dual authorization required", detail: "₦3,200,000 credit awaiting checker approval.", at: iso(0.4 * DAY), read: false },
+        { id: "NTF-002", title: "Fraud rule triggered", detail: "Velocity alert on account 0100000013.", at: iso(0.6 * DAY), read: false }
+      ]
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* State persistence                                                  */
+  /* ------------------------------------------------------------------ */
+  let state = null;
+  let saveTimer = null;
+
+  GP.load = function () {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.meta && parsed.meta.version === VERSION) return parsed;
+      }
+    } catch (e) { console.warn("State load failed", e); }
+    const fresh = seedState();
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(fresh)); } catch (e) {}
+    return fresh;
+  };
+
+  GP.save = function (immediate) {
+    if (!state) return;
+    const write = () => {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+      catch (e) { console.warn("State save failed", e); }
+    };
+    if (immediate) { clearTimeout(saveTimer); write(); return; }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(write, 180);
+  };
+
+  GP.reset = function () {
+    localStorage.removeItem(STORE_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    location.reload();
+  };
+
+  GP.state = () => state;
+
+  /* ------------------------------------------------------------------ */
+  /* Lookups                                                            */
+  /* ------------------------------------------------------------------ */
+  GP.customer = id => state.customers.find(c => c.id === id);
+  GP.account = id => state.accounts.find(a => a.id === id);
+  GP.accountsOf = cid => state.accounts.filter(a => a.customerId === cid);
+  GP.accountByNumber = num => state.accounts.find(a => a.number === String(num).trim());
+  GP.tx = id => state.transactions.find(t => t.id === id || t.ref === id);
+  GP.primaryAccount = cid => GP.accountsOf(cid).find(a => a.currency === "NGN") || GP.accountsOf(cid)[0];
+
+  GP.currencyTotals = function () {
+    const out = {};
+    Object.keys(CUR).forEach(c => { out[c] = 0; });
+    state.accounts.forEach(a => { if (a.status !== "closed") out[a.currency] = (out[a.currency] || 0) + Number(a.balance || 0); });
+    return out;
+  };
+
+  GP.totalDepositsNGN = function () {
+    const rates = { NGN: 1, USD: 1540, GBP: 1950, CNY: 212, EUR: 1670 };
+    return state.accounts.reduce((s, a) => s + Number(a.balance || 0) * (rates[a.currency] || 1), 0);
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Double-entry ledger engine                                         */
+  /* ------------------------------------------------------------------ */
+  GP.postJournal = function (opts) {
+    const lines = opts.lines || [];
+    if (!lines.length) throw new Error("Journal must contain at least one line.");
+    const currencies = new Set(lines.map(l => l.currency));
+    if (currencies.size !== 1) throw new Error("Journal lines must use a single currency.");
+    const debit = lines.reduce((s, l) => s + Number(l.debit || 0), 0);
+    const credit = lines.reduce((s, l) => s + Number(l.credit || 0), 0);
+    if (Math.abs(debit - credit) > 0.005) throw new Error("Unbalanced journal: debits " + debit + " ≠ credits " + credit);
+
+    const entry = {
+      id: GP.uid("JE"),
+      date: opts.date || GP.now(),
+      narration: opts.narration || "Journal entry",
+      ref: opts.ref || GP.ref(),
+      lines: lines.map(l => ({
+        code: l.code, name: l.name || (COA[l.code] && COA[l.code].name) || l.code,
+        type: l.type || (COA[l.code] && COA[l.code].type) || "asset",
+        debit: Number(l.debit || 0), credit: Number(l.credit || 0), currency: l.currency
+      })),
+      postedBy: opts.postedBy || "SYSTEM",
+      approvedBy: opts.approvedBy || null,
+===
+496:  GP.save = function (immediate) {
+513:  GP.state = () => state;
+518:  GP.customer = id => state.customers.find(c => c.id === id);
+520:  GP.accountsOf = cid => state.accounts.filter(a => a.customerId === cid);
+569:  GP.audit = function (actor, action, detail) {
+574:  GP.notify = function (title, detail) {
+579:  GP.trialBalance = function (currency) {
+598:  GP.financials = function (currency) {
+614:  GP.pnl = function () {
+630:  GP.creditAccount = function (account, amount, narration, by, meta) {
+644:  GP.debitAccount = function (account, amount, narration, by, meta) {
+659:  GP.recordTx = function (tx) {
+670:  GP.nameEnquiry = function (accountNumber, bankCode) {
+684:  GP.executeTransfer = function (opts) {
+768:  GP.approveTx = function (id, checkerPin) {
+799:  GP.rejectTx = function (id, reason) {
+867:  GP.dialog = function (opts) {
+887:  GP.confirm = function (title, message, onYes, danger) {

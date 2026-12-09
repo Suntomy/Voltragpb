@@ -1,0 +1,20 @@
+=== BROWSER STATE ===
+URL: http://localhost:8090/forex.html
+Title: Global Pilgrim Forex & Capital Markets — MetaTrader 4/5 Terminal
+Result: Navigated to http://localhost:8090/forex.html (title: Global Pilgrim Forex & Capital Markets — MetaTrader 4/5 Terminal, status: 200)
+
+Interactive elements (32):
+  [0] a "GP
+    
+      Global Pilgrim Forex
+      Capital Markets Div" -> forex.html
+  [1] a "Terminal" -> #terminal
+  [2] a "Market Watch" -> #market
+  [3] a "Positions" -> #positions
+  [4] a "Meta Signals" -> #signals
+  [5] a "Accounts" -> #accounts
+  [6] a "Funding" -> #funding
+  [7] a "← Banking Platform" -> index.html
+  [8] div role="switch"
+  [9] button "M1"
+  [10] button "M5"

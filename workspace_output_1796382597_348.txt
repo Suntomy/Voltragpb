@@ -1,0 +1,158 @@
+  };
+
+  GP.render = function () {
+    if (!GP.session) { showSite(); return; }
+    $("#site").classList.add("hidden");
+    $("#app").classList.remove("hidden");
+    document.body.classList.remove("locked");
+
+    const isAdmin = GP.session.role === "admin";
+    const meta = GP.pageMeta(GP.currentPage);
+    $("#pageTitle").textContent = meta.title;
+    $("#crumb").textContent = (isAdmin ? "Administration" : "Global Pilgrim") + " / " + meta.label;
+    $("#userName").textContent = isAdmin ? "Adegan95" : (GP.customer(GP.session.id) || {}).name || "Customer";
+    $("#userRole").textContent = isAdmin ? "Super Admin" : "Customer";
+    $("#userAvatar").textContent = isAdmin ? "OA" : ((GP.customer(GP.session.id) || {}).avatar || "GP");
+    GP.buildSidebar();
+
+    const renderer = GP.pages[GP.currentPage];
+    const content = $("#content");
+    if (renderer) {
+      try {
+        content.innerHTML = '<div class="page">' + renderer() + "</div>";
+      } catch (err) {
+        console.error(err);
+        content.innerHTML = '<div class="page"><div class="card"><div class="card-title red">Page error</div><p class="small muted mt8">' + GP.esc(err.message) + "</p></div></div>";
+      }
+    } else {
+      content.innerHTML = '<div class="page"><div class="card"><div class="card-title">Module under construction</div></div></div>';
+    }
+    if (GP.after[GP.currentPage]) {
+      try { GP.after[GP.currentPage](); } catch (e) { console.warn("afterRender", e); }
+    }
+    bindChrome();
+  };
+
+  function bindChrome() {
+    const menu = $("#menuBtn");
+    if (menu) menu.onclick = () => $("#sidebar").classList.toggle("open");
+    const logout = $("#logoutBtn");
+    if (logout) logout.onclick = () => GP.confirm("Sign out", "End your secure session and return to the public site?", () => GP.logout());
+    const chatBtn = $("#chatBtn");
+    if (chatBtn) chatBtn.onclick = () => GP.navigate("chat");
+    const notifBtn = $("#notifBtn");
+    if (notifBtn) notifBtn.onclick = showNotifications;
+  }
+
+  function showNotifications() {
+    const items = state.notifications.slice(0, 12);
+    const body = items.length ? items.map(n =>
+      '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="font-size:12.5px">' + GP.esc(n.title) + "</b>" +
+      '<div class="tiny muted" style="margin-top:3px;line-height:1.5">' + GP.esc(n.detail) + "</div>" +
+      '<div class="tiny" style="color:var(--muted-2);margin-top:3px">' + GP.fmtDate(n.at, true) + "</div></div>"
+    ).join("") : '<div class="empty">No notifications.</div>';
+    const d = GP.dialog({
+      title: "Notifications",
+      sub: "Alerts, approvals and system events",
+      body: body,
+      actions: '<button class="btn btn-ghost btn-sm" data-readall>Mark all read</button><button class="btn btn-gold btn-sm" data-close2>Close</button>'
+    });
+    d.querySelector("[data-readall]").onclick = () => { state.notifications.forEach(n => n.read = true); GP.save(); d.closeDialog(); GP.toast("All notifications marked read."); };
+    d.querySelector("[data-close2]").onclick = () => d.closeDialog();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Public site                                                        */
+  /* ------------------------------------------------------------------ */
+  function showSite() {
+    $("#site").classList.remove("hidden");
+    $("#app").classList.add("hidden");
+    document.body.classList.remove("locked");
+  }
+
+  function buildTicker() {
+    const track = $("#tickerTrack");
+    if (!track) return;
+    const items = [
+      { s: "PGC", p: state.trading.pgcPrice || 0.5, c: 1.2 },
+      { s: "GPSC", p: 5, c: 0.4 },
+      { s: "BTC/USD", p: 96420, c: 0.62 },
+      { s: "XAU/USD", p: 2640.8, c: -0.18 },
+      { s: "EUR/USD", p: 1.0862, c: 0.09 },
+      { s: "GBP/USD", p: 1.2714, c: -0.12 },
+      { s: "NAS100", p: 20850.4, c: 0.38 },
+      { s: "USOIL", p: 71.42, c: 0.74 }
+    ];
+    const html = items.concat(items).map(i =>
+      '<span class="ticker-item">' + i.s + " <b>" + (i.p < 10 ? i.p.toFixed(4) : i.p.toLocaleString("en-US", { maximumFractionDigits: 2 })) +
+      '</b> <span class="' + (i.c >= 0 ? "green" : "red") + '">' + GP.pct(i.c) + "</span></span>"
+    ).join("");
+    track.innerHTML = html;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Global actions (delegated)                                         */
+  /* ------------------------------------------------------------------ */
+  GP.actions = {};
+
+  GP.act = function (name, el, ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const fn = GP.actions[name];
+    if (!fn) { console.warn("Unknown action", name); return; }
+    try { fn(el, ev); }
+    catch (err) { console.error(err); GP.toast(err.message || "Action failed", "err"); }
+  };
+
+  GP.actions.openAuth = function (el) {
+    openAuth(el.dataset.openAuth || "customer");
+  };
+  GP.actions.navigate = function (el) { GP.navigate(el.dataset.page); };
+  GP.actions.logout = function () { GP.confirm("Sign out", "End your secure session?", () => GP.logout()); };
+  GP.actions.reset = function () {
+    GP.confirm("Reset demo data", "This clears all local data and restores the seeded demonstration state. Continue?", () => GP.reset(), true);
+  };
+  GP.actions.print = function () { window.print(); };
+
+  /* ------------------------------------------------------------------ */
+===
+    } catch (e) {}
+    return null;
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Modal / dialog                                                     */
+  /* ------------------------------------------------------------------ */
+  GP.dialog = function (opts) {
+    const wrap = document.createElement("div");
+    wrap.className = "modal open";
+    wrap.style.zIndex = "500";
+    wrap.innerHTML =
+      '<div class="modal-card" style="width:min(' + (opts.wide ? "720px" : "480px") + ',100%)">' +
+      '<button class="modal-close" data-close>✕</button>' +
+      '<h3 style="font-family:var(--display);font-size:18px;margin-bottom:6px">' + GP.esc(opts.title || "") + "</h3>" +
+      (opts.sub ? '<p class="small muted" style="margin-bottom:16px">' + GP.esc(opts.sub) + "</p>" : "") +
+      '<div data-body>' + (opts.body || "") + "</div>" +
+      '<div class="flex gap10 mt16" style="justify-content:flex-end" data-actions>' + (opts.actions || "") + "</div>" +
+      "</div>";
+    document.body.appendChild(wrap);
+    const close = () => wrap.remove();
+    wrap.querySelector("[data-close]").onclick = close;
+    wrap.addEventListener("click", e => { if (e.target === wrap) close(); });
+    wrap.closeDialog = close;
+    return wrap;
+  };
+
+  GP.confirm = function (title, message, onYes, danger) {
+    const d = GP.dialog({
+      title,
+      body: '<p class="small" style="color:var(--muted);line-height:1.7">' + GP.esc(message) + "</p>",
+      actions: '<button class="btn btn-ghost btn-sm" data-no>Cancel</button><button class="btn ' + (danger ? "btn-danger" : "btn-gold") + ' btn-sm" data-yes>Confirm</button>'
+    });
+    d.querySelector("[data-no]").onclick = () => d.closeDialog();
+    d.querySelector("[data-yes]").onclick = () => { d.closeDialog(); onYes(); };
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Charts                                                             */
+  /* ------------------------------------------------------------------ */
+  GP.lineChart = function (canvas, series, opts) {

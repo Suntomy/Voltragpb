@@ -1,0 +1,19 @@
+991:  const ADMIN_NAV = [
+1020:  const CUSTOMER_NAV = [
+1037:  GP.ADMIN_NAV = ADMIN_NAV;
+1038:  GP.CUSTOMER_NAV = CUSTOMER_NAV;
+1039:  GP.pages = {};
+1040:  GP.after = {};
+1044:  GP.navigate = function (page) {
+1046:    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+1054:  GP.pageMeta = function (page) {
+1055:    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+1071:    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+1082:      GP.navigate(b.dataset.page);
+1094:    const meta = GP.pageMeta(GP.currentPage);
+1126:    if (chatBtn) chatBtn.onclick = () => GP.navigate("chat");
+1193:  GP.actions.navigate = function (el) { GP.navigate(el.dataset.page); };
+1266:        if (authRole === "admin") setTimeout(showDashboardChooser, 450);
+1319:  function showDashboardChooser() {
+1342:      GP.navigate(b.dataset.mode === "general" ? "overview" : b.dataset.mode === "central" ? "central" : b.dataset.mode === "commercial" ? "customers" : b.dataset.mode === "treasury" ? "trading" : "compliance");
+1345:    d.querySelector("[data-skip]").onclick = () => { d.closeDialog(); GP.navigate("overview"); };

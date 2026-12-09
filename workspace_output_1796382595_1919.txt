@@ -1,0 +1,271 @@
+      approvedBy: opts.approvedBy || null,
+      status: "posted"
+    };
+    state.journals.unshift(entry);
+    GP.audit(opts.postedBy || "SYSTEM", "JOURNAL_POSTED", entry.ref + " · " + entry.narration + " · " + GP.money(debit, lines[0].currency));
+    GP.save();
+    return entry;
+  };
+
+  GP.audit = function (actor, action, detail) {
+    state.audit.unshift({ id: GP.uid("AUD"), actor, action, detail, at: GP.now(), ip: "102.89.44.12" });
+    if (state.audit.length > 400) state.audit.length = 400;
+  };
+
+  GP.notify = function (title, detail) {
+    state.notifications.unshift({ id: GP.uid("NTF"), title, detail, at: GP.now(), read: false });
+    if (state.notifications.length > 60) state.notifications.length = 60;
+  };
+
+  GP.trialBalance = function (currency) {
+    const map = {};
+    state.journals.forEach(j => {
+      j.lines.forEach(l => {
+        if (currency && l.currency !== currency) return;
+        const key = l.code;
+        if (!map[key]) map[key] = { code: l.code, name: l.name, type: l.type, debit: 0, credit: 0, currency: l.currency };
+        map[key].debit += Number(l.debit || 0);
+        map[key].credit += Number(l.credit || 0);
+      });
+    });
+    const rows = Object.values(map).sort((a, b) => a.code.localeCompare(b.code));
+    return {
+      rows,
+      totalDebit: rows.reduce((s, r) => s + r.debit, 0),
+      totalCredit: rows.reduce((s, r) => s + r.credit, 0)
+    };
+  };
+
+  GP.financials = function (currency) {
+    currency = currency || "NGN";
+    const tb = GP.trialBalance(currency);
+    let assets = 0, liabilities = 0, equity = 0, income = 0, expense = 0;
+    tb.rows.forEach(r => {
+      const net = r.debit - r.credit;
+      if (r.type === "asset") assets += net;
+      else if (r.type === "liability") liabilities += -net;
+      else if (r.type === "equity") equity += -net;
+      else if (r.type === "income") income += -net;
+      else if (r.type === "expense") expense += net;
+    });
+    const netProfit = income - expense;
+    return { assets, liabilities, equity, income, expense, netProfit, tb };
+  };
+
+  GP.pnl = function () {
+    const f = GP.financials("NGN");
+    const tradingRealised = state.trading.realized || 0;
+    const tradingUnrealised = GP.unrealisedPL();
+    return {
+      fees: 1860000 + state.transactions.filter(t => t.status === "successful" && t.fee).reduce((s, t) => s + (t.currency === "NGN" ? t.fee : t.fee * 1540), 0),
+      tradingRealised, tradingUnrealised,
+      fxGains: 640000, interest: 1250000,
+      opex: f.expense, staff: 1480000, tech: 920000,
+      net: f.netProfit + tradingRealised + tradingUnrealised
+    };
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Money movement                                                     */
+  /* ------------------------------------------------------------------ */
+  GP.creditAccount = function (account, amount, narration, by, meta) {
+    amount = Number(amount);
+    if (!(amount > 0)) throw new Error("Amount must be greater than zero.");
+    account.balance = Number(account.balance) + amount;
+    GP.postJournal({
+      narration, ref: (meta && meta.ref) || GP.ref(), postedBy: by || "SYSTEM",
+      lines: [
+        { code: "1000", name: "Cash & Settlement Assets", type: "asset", debit: amount, credit: 0, currency: account.currency },
+        { code: "2000-" + account.number, name: "Deposit — " + (GP.customer(account.customerId) || {}).name, type: "liability", debit: 0, credit: amount, currency: account.currency }
+      ]
+    });
+    return account;
+  };
+
+  GP.debitAccount = function (account, amount, narration, by, meta) {
+    amount = Number(amount);
+    if (!(amount > 0)) throw new Error("Amount must be greater than zero.");
+    if (account.balance < amount) throw new Error("Insufficient balance in " + account.currency + " account.");
+    account.balance = Number(account.balance) - amount;
+    GP.postJournal({
+      narration, ref: (meta && meta.ref) || GP.ref(), postedBy: by || "SYSTEM",
+      lines: [
+        { code: "2000-" + account.number, name: "Deposit — " + (GP.customer(account.customerId) || {}).name, type: "liability", debit: amount, credit: 0, currency: account.currency },
+        { code: "1000", name: "Cash & Settlement Assets", type: "asset", debit: 0, credit: amount, currency: account.currency }
+      ]
+    });
+    return account;
+  };
+
+  GP.recordTx = function (tx) {
+    const full = Object.assign({
+      id: GP.uid("TX"), ref: GP.ref(), status: "successful", fee: 0, risk: "low",
+      createdAt: GP.now(), maker: GP.session ? GP.session.id : "SYSTEM",
+      checker: "SYSTEM", sessionId: "GP-" + Date.now().toString(36).toUpperCase()
+    }, tx);
+    state.transactions.unshift(full);
+    if (state.transactions.length > 800) state.transactions.length = 800;
+    return full;
+  };
+
+  GP.nameEnquiry = function (accountNumber, bankCode) {
+    const acct = GP.accountByNumber(accountNumber);
+    if (acct) {
+      const c = GP.customer(acct.customerId);
+      return { ok: true, name: c ? c.name : "Global Pilgrim Customer", bank: "Global Pilgrim Bank", code: "999001", number: acct.number };
+    }
+    const bank = BANKS.find(b => b.code === String(bankCode)) || BANKS[1];
+    const clean = String(accountNumber).replace(/\D/g, "");
+    if (clean.length !== 10) return { ok: false, message: "NUBAN account numbers must be 10 digits." };
+    const names = ["Emeka Nwosu", "Fatima Bello", "Tunde Bakare", "Ngozi Eze", "Ibrahim Sule", "Blessing Ojo", "Kelechi Obi", "Aisha Mohammed"];
+    const idx = Number(clean.slice(-2)) % names.length;
+    return { ok: true, name: names[idx], bank: bank.name, code: bank.code, number: clean };
+  };
+
+  GP.executeTransfer = function (opts) {
+    const {
+      customerId, accountId, toBank, toAccount, toName, amount, currency,
+      narration, channel, international
+    } = opts;
+    const account = GP.account(accountId);
+    if (!account) throw new Error("Source account not found.");
+    const customer = GP.customer(customerId);
+    if (!customer) throw new Error("Customer not found.");
+    if (customer.status !== "active") throw new Error("Account is not active. Complete activation first.");
+    if (!customer.activationPaid) throw new Error("Outbound transfers are locked until your account is activated by an inbound transfer from another bank.");
+    if (account.status !== "active") throw new Error("This account is restricted.");
+    amount = Number(amount);
+    if (!(amount > 0)) throw new Error("Enter a valid amount.");
+    const fee = international ? (currency === "NGN" ? 2500 : 25) : (currency === "NGN" ? 52.5 : 5);
+    if (account.balance < amount + fee) throw new Error("Insufficient funds. Available: " + GP.money(account.balance, currency) + " (fee " + GP.money(fee, currency) + ").");
+
+    const internal = toBank === "Global Pilgrim Bank" || toBank === "999001";
+    let recipientAcct = null;
+    if (internal) {
+      recipientAcct = GP.accountByNumber(toAccount);
+      if (!recipientAcct) throw new Error("Recipient account not found at Global Pilgrim Bank.");
+      if (recipientAcct.currency !== currency) throw new Error("Currency mismatch: recipient account is " + recipientAcct.currency + ".");
+      if (recipientAcct.id === account.id) throw new Error("Cannot transfer to the same account.");
+    }
+
+    const risk = amount >= 1000000 ? "high" : amount >= 250000 ? "medium" : "low";
+    const tx = GP.recordTx({
+      type: internal ? "transfer_internal" : "transfer_external",
+      channel: channel || (international ? "SWIFT" : "NIP"),
+      customerId, accountId, direction: "out",
+      amount, currency, fee, status: "successful",
+      fromBank: "Global Pilgrim Bank", fromAccount: account.number,
+      toBank: internal ? "Global Pilgrim Bank" : toBank,
+      toAccount, toName, narration: narration || "Transfer",
+      risk, maker: customerId, checker: "SYSTEM",
+      sessionId: (international ? "SW-" : "NIP-") + Date.now().toString(36).toUpperCase()
+    });
+
+    account.balance = Number(account.balance) - amount;
+    GP.postJournal({
+      narration: tx.narration + " — " + tx.ref, ref: tx.ref, postedBy: customerId,
+      lines: [
+        { code: "2000-" + account.number, name: "Deposit — " + customer.name, type: "liability", debit: amount, credit: 0, currency },
+        { code: internal ? "2000-" + recipientAcct.number : "1100", name: internal ? "Deposit — " + GP.customer(recipientAcct.customerId).name : "NIP / Payment Switch Clearing", type: internal ? "liability" : "asset", debit: 0, credit: amount, currency }
+      ]
+    });
+
+    if (fee > 0) {
+      account.balance -= fee;
+      GP.postJournal({
+        narration: "Transfer fee — " + tx.ref, ref: tx.ref + "-FEE", postedBy: customerId,
+        lines: [
+          { code: "2000-" + account.number, name: "Deposit — " + customer.name, type: "liability", debit: fee, credit: 0, currency },
+          { code: "4000", name: "Fees & Commission Income", type: "income", debit: 0, credit: fee, currency }
+        ]
+      });
+    }
+
+    if (internal) {
+      recipientAcct.balance = Number(recipientAcct.balance) + amount;
+      GP.postJournal({
+        narration: "Inbound internal transfer — " + tx.ref, ref: tx.ref + "-IN", postedBy: "SYSTEM",
+        lines: [
+          { code: "2000-" + account.number, name: "Deposit — " + customer.name, type: "liability", debit: amount, credit: 0, currency },
+          { code: "2000-" + recipientAcct.number, name: "Deposit — " + GP.customer(recipientAcct.customerId).name, type: "liability", debit: 0, credit: amount, currency }
+        ]
+      });
+      GP.recordTx({
+        type: "transfer_internal", channel: "Internal", customerId: recipientAcct.customerId,
+        accountId: recipientAcct.id, direction: "in", amount, currency, fee: 0,
+        status: "successful", fromBank: "Global Pilgrim Bank", fromAccount: account.number,
+        toBank: "Global Pilgrim Bank", toAccount: recipientAcct.number,
+        toName: GP.customer(recipientAcct.customerId).name, narration: "Inbound from " + customer.name,
+        risk: "low", maker: customerId, checker: "SYSTEM", sessionId: tx.sessionId
+      });
+    }
+
+    GP.notify("Transfer completed", GP.money(amount, currency) + " to " + toName + " · " + tx.ref);
+    GP.audit(customerId, "TRANSFER", tx.ref + " · " + GP.money(amount, currency) + " → " + toBank + " / " + toAccount);
+    GP.save(true);
+    return tx;
+  };
+
+  GP.approveTx = function (id, checkerPin) {
+    const tx = GP.tx(id);
+    if (!tx) throw new Error("Transaction not found.");
+    if (tx.status !== "pending") throw new Error("Transaction is not pending.");
+    if (state.settings.makerChecker && tx.maker === (GP.session && GP.session.id)) {
+      throw new Error("Maker–checker violation: you cannot approve a transaction you initiated.");
+    }
+    if (Number(tx.amount) >= state.settings.dualAuthThreshold && checkerPin !== state.admin.checkerPin) {
+      throw new Error("Dual authorization failed: invalid checker PIN.");
+    }
+    const account = GP.account(tx.accountId);
+    if (!account) throw new Error("Account not found.");
+
+    if (tx.direction === "in") {
+      GP.creditAccount(account, tx.amount, tx.narration + " — approved " + tx.ref, "ADM-001", { ref: tx.ref });
+      if (tx.type === "activation") {
+        const c = GP.customer(tx.customerId);
+        if (c) { c.status = "active"; c.activationPaid = true; GP.accountsOf(c.id).forEach(a => { if (a.status === "pending") a.status = "active"; }); }
+      }
+    } else {
+      GP.debitAccount(account, tx.amount, tx.narration + " — approved " + tx.ref, "ADM-001", { ref: tx.ref });
+    }
+    tx.status = "successful";
+    tx.checker = "ADM-001";
+    tx.approvedAt = GP.now();
+    GP.audit("ADM-001", "TX_APPROVED", tx.ref + " · " + GP.money(tx.amount, tx.currency));
+    GP.notify("Transaction approved", tx.ref + " · " + GP.money(tx.amount, tx.currency));
+    GP.save(true);
+    return tx;
+  };
+
+  GP.rejectTx = function (id, reason) {
+    const tx = GP.tx(id);
+    if (!tx) throw new Error("Transaction not found.");
+    if (tx.status !== "pending") throw new Error("Transaction is not pending.");
+    tx.status = "rejected";
+    tx.checker = "ADM-001";
+    tx.rejectionReason = reason || "Rejected by administrator";
+    GP.audit("ADM-001", "TX_REJECTED", tx.ref + " · " + tx.rejectionReason);
+    GP.notify("Transaction rejected", tx.ref + " · " + tx.rejectionReason);
+    GP.save(true);
+    return tx;
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Auth                                                               */
+  /* ------------------------------------------------------------------ */
+  GP.session = null;
+
+  GP.login = function (role, user, pass) {
+    user = String(user || "").trim().toLowerCase();
+    pass = String(pass || "");
+    if (role === "admin") {
+      const a = state.admin;
+      const okUser = user === a.username.toLowerCase() || user === a.email.toLowerCase();
+      if (!okUser || pass !== a.password) throw new Error("Invalid administrator credentials.");
+      GP.session = { role: "admin", id: a.id, name: a.name, alias: a.alias, at: GP.now() };
+      a.lastLogin = GP.now();
+      state.sessions.unshift({ id: GP.uid("SES"), user: a.id, device: navigator.userAgent.includes("Mobile") ? "Mobile Browser" : "Desktop Browser", ip: "102.89.44.12", location: "Lagos, NG", at: GP.now(), current: true });
+      state.sessions.forEach((s, i) => { if (i > 0) s.current = false; });
+      GP.audit(a.id, "LOGIN", "Administrator signed in");
+    } else {
+      const c = state.customers.find(x =>

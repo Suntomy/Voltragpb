@@ -1,0 +1,381 @@
+  GP.COA = COA;
+
+  /* ------------------------------------------------------------------ */
+  /* Seed                                                               */
+  /* ------------------------------------------------------------------ */
+  function acctNumber(seed) {
+    return "0" + String(seed).padStart(9, "0").slice(-9);
+  }
+
+  function seedState() {
+    const now = Date.now();
+    const iso = ms => new Date(now - ms).toISOString();
+    const DAY = 86400000;
+
+    const customers = [
+      {
+        id: "CUS-0001", firstName: "Olawale", lastName: "Abdul-ganiyu Adeshina", name: "Olawale Abdul-ganiyu Adeshina",
+        alias: "Adegan95", email: "adegan95@gmail.com", phone: "+2348033000100",
+        bvn: "22203477535", nin: "11223344556", password: "Adegan95@2026",
+        type: "Individual", status: "active", tier: 3, role: "owner",
+        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+        address: "Global Pilgrim House, Victoria Island, Lagos", occupation: "Founder & Chairman",
+        createdAt: iso(420 * DAY), avatar: "OA"
+      },
+      {
+        id: "CUS-1001", firstName: "Adewale", lastName: "Johnson", name: "Adewale Johnson",
+        email: "adewale.johnson@example.com", phone: "+2348031234567",
+        bvn: "22123456789", nin: "12345678901", password: "Customer@2026",
+        type: "Individual", status: "active", tier: 3, role: "customer",
+        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+        address: "12 Adeola Odeku Street, Victoria Island, Lagos", occupation: "Oil & Gas Consultant",
+        createdAt: iso(300 * DAY), avatar: "AJ"
+      },
+      {
+        id: "CUS-1002", firstName: "Chiamaka", lastName: "Okafor", name: "Chiamaka Okafor",
+        email: "chiamaka.okafor@example.com", phone: "+2348065554433",
+        bvn: "22876543210", nin: "98765432101", password: "Customer@2026",
+        type: "Individual", status: "active", tier: 3, role: "customer",
+        kyc: { bvn: true, nin: true, phone: true, id: false }, activationPaid: true,
+        address: "8 Gana Street, Maitama, Abuja", occupation: "Import & Export Merchant",
+        createdAt: iso(240 * DAY), avatar: "CO"
+      },
+      {
+        id: "CUS-1003", firstName: "Musa", lastName: "Ibrahim", name: "Musa Ibrahim",
+        email: "musa.ibrahim@example.com", phone: "+2348091112233",
+        bvn: "22998877665", nin: "45678912301", password: "Customer@2026",
+        type: "Individual", status: "pending", tier: 1, role: "customer",
+        kyc: { bvn: false, nin: false, phone: true, id: false }, activationPaid: false,
+        address: "44 Ahmadu Bello Way, Kaduna", occupation: "Agro Trader",
+        createdAt: iso(6 * DAY), avatar: "MI"
+      },
+      {
+        id: "CUS-1004", firstName: "Grace", lastName: "Adeyemi", name: "Grace Adeyemi",
+        email: "grace.adeyemi@example.com", phone: "+2347012223344",
+        bvn: "22765432109", nin: "32109876541", password: "Customer@2026",
+        type: "Individual", status: "active", tier: 2, role: "customer",
+        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+        address: "27 Oba Akran Avenue, Ikeja, Lagos", occupation: "Pharmacist",
+        createdAt: iso(180 * DAY), avatar: "GA"
+      },
+      {
+        id: "CUS-1005", firstName: "Global", lastName: "Pilgrim Trading Ltd", name: "Global Pilgrim Trading Ltd",
+        email: "treasury@pilgrimtrading.example", phone: "+2347009990011",
+        bvn: "22001122334", nin: "55667788990", password: "Corporate@2026",
+        type: "Corporate", status: "active", tier: 3, role: "customer",
+        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+        address: "Plot 5, Marina, Lagos Island, Lagos", occupation: "Commodity Trading",
+        createdAt: iso(500 * DAY), avatar: "GP"
+      },
+      {
+        id: "CUS-1006", firstName: "Demo", lastName: "Customer", name: "Demo Customer",
+        email: "customer@pilgrim.bank", phone: "+2348000000001",
+        bvn: "22334455667", nin: "66778899001", password: "Pilgrim@2026",
+        type: "Individual", status: "active", tier: 3, role: "customer",
+        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+        address: "1 Pilgrim Plaza, Lekki, Lagos", occupation: "Investor",
+        createdAt: iso(120 * DAY), avatar: "DC"
+      }
+    ];
+
+    const accounts = [];
+    let n = 1000000001;
+    const mkAcc = (cid, cur, type, balance, status) => {
+      const a = {
+        id: "ACC-" + n, number: acctNumber(n), customerId: cid, currency: cur, type: type || "Current",
+        balance: balance || 0, status: status || "active", limit: cur === "NGN" ? 5000000 : 50000,
+        openedAt: iso(200 * DAY), branch: "Lagos HQ"
+      };
+      n++;
+      accounts.push(a);
+      return a;
+    };
+
+    mkAcc("CUS-0001", "NGN", "Current", 125000000, "active");
+    mkAcc("CUS-0001", "USD", "Domiciliary", 480000, "active");
+    mkAcc("CUS-0001", "GBP", "Domiciliary", 95000, "active");
+    mkAcc("CUS-1001", "NGN", "Current", 2480500, "active");
+    mkAcc("CUS-1001", "USD", "Domiciliary", 8250, "active");
+    mkAcc("CUS-1002", "NGN", "Current", 7120000, "active");
+    mkAcc("CUS-1002", "GBP", "Domiciliary", 3400, "active");
+    mkAcc("CUS-1003", "NGN", "Savings", 0, "pending");
+    mkAcc("CUS-1004", "NGN", "Savings", 950000, "active");
+    mkAcc("CUS-1004", "EUR", "Domiciliary", 1200, "active");
+    mkAcc("CUS-1005", "NGN", "Corporate", 45000000, "active");
+    mkAcc("CUS-1005", "USD", "Corporate", 120000, "active");
+    mkAcc("CUS-1005", "CNY", "Corporate", 300000, "active");
+    mkAcc("CUS-1006", "NGN", "Current", 5250000, "active");
+    mkAcc("CUS-1006", "USD", "Domiciliary", 12500, "active");
+    mkAcc("CUS-1006", "GBP", "Domiciliary", 4200, "active");
+    mkAcc("CUS-1006", "CNY", "Domiciliary", 30000, "active");
+    mkAcc("CUS-1006", "EUR", "Domiciliary", 2800, "active");
+
+    const transactions = [
+      {
+        id: "TX-900001", ref: "GP20261201000101", type: "transfer_external", channel: "NIP",
+        customerId: "CUS-1006", accountId: accounts[13].id, direction: "out",
+        amount: 250000, currency: "NGN", fee: 52.5, status: "successful",
+        fromBank: "Global Pilgrim Bank", fromAccount: accounts[13].number,
+        toBank: "Zenith Bank", toAccount: "2087654321", toName: "Emeka Nwosu",
+        narration: "Personal payment", risk: "low", createdAt: iso(2 * DAY),
+        maker: "CUS-1006", checker: "SYSTEM", sessionId: "NIP-" + Math.random().toString(36).slice(2, 12).toUpperCase()
+      },
+      {
+        id: "TX-900002", ref: "GP20261201000102", type: "deposit", channel: "Branch",
+        customerId: "CUS-1002", accountId: accounts[5].id, direction: "in",
+        amount: 1500000, currency: "NGN", fee: 0, status: "successful",
+        fromBank: "Cash Deposit", fromAccount: "—", toBank: "Global Pilgrim Bank", toAccount: accounts[5].number,
+        toName: "Chiamaka Okafor", narration: "Cash deposit — Lagos HQ", risk: "low",
+        createdAt: iso(1.6 * DAY), maker: "ADM-001", checker: "ADM-001", sessionId: "BR-" + Date.now()
+      },
+      {
+        id: "TX-900003", ref: "GP20261201000103", type: "credit", channel: "Admin",
+        customerId: "CUS-1001", accountId: accounts[3].id, direction: "in",
+        amount: 3200000, currency: "NGN", fee: 0, status: "pending",
+        fromBank: "Global Pilgrim Bank", fromAccount: "999001", toBank: "Global Pilgrim Bank", toAccount: accounts[3].number,
+        toName: "Adewale Johnson", narration: "Salary credit — Q4 bonus", risk: "medium",
+        createdAt: iso(0.4 * DAY), maker: "ADM-001", checker: null, sessionId: "ADM-" + Date.now()
+      },
+      {
+        id: "TX-900004", ref: "GP20261201000104", type: "transfer_internal", channel: "Mobile",
+        customerId: "CUS-1006", accountId: accounts[13].id, direction: "out",
+        amount: 180000, currency: "NGN", fee: 0, status: "successful",
+        fromBank: "Global Pilgrim Bank", fromAccount: accounts[13].number,
+        toBank: "Global Pilgrim Bank", toAccount: accounts[3].number, toName: "Adewale Johnson",
+        narration: "Contract settlement", risk: "low", createdAt: iso(0.9 * DAY),
+        maker: "CUS-1006", checker: "SYSTEM", sessionId: "INT-" + Date.now()
+      },
+      {
+        id: "TX-900005", ref: "GP20261201000105", type: "transfer_external", channel: "SWIFT",
+        customerId: "CUS-1005", accountId: accounts[11].id, direction: "out",
+        amount: 42000, currency: "USD", fee: 25, status: "successful",
+        fromBank: "Global Pilgrim Bank", fromAccount: accounts[11].number,
+        toBank: "Standard Chartered", toAccount: "GB29NWBK60161331926819", toName: "Pilgrim Commodities FZE",
+        narration: "International trade settlement", risk: "low", createdAt: iso(3 * DAY),
+        maker: "CUS-1005", checker: "ADM-001", sessionId: "SW-" + Date.now()
+      },
+      {
+        id: "TX-900006", ref: "GP20261201000106", type: "withdrawal", channel: "ATM",
+        customerId: "CUS-1004", accountId: accounts[8].id, direction: "out",
+        amount: 60000, currency: "NGN", fee: 35, status: "successful",
+        fromBank: "Global Pilgrim Bank", fromAccount: accounts[8].number,
+        toBank: "ATM Cash", toAccount: "VISA-4539", toName: "Grace Adeyemi",
+        narration: "ATM withdrawal — Ikeja", risk: "low", createdAt: iso(1.2 * DAY),
+        maker: "CUS-1004", checker: "SYSTEM", sessionId: "ATM-" + Date.now()
+      },
+      {
+        id: "TX-900007", ref: "GP20261201000107", type: "credit", channel: "Admin",
+        customerId: "CUS-1003", accountId: accounts[7].id, direction: "in",
+        amount: 250000, currency: "NGN", fee: 0, status: "pending",
+        fromBank: "Global Pilgrim Bank", fromAccount: "999001", toBank: "Global Pilgrim Bank", toAccount: accounts[7].number,
+        toName: "Musa Ibrahim", narration: "Account activation credit", risk: "high",
+        createdAt: iso(0.2 * DAY), maker: "ADM-001", checker: null, sessionId: "ADM-" + Date.now()
+      },
+      {
+        id: "TX-900008", ref: "GP20261201000108", type: "transfer_external", channel: "NIP",
+        customerId: "CUS-1001", accountId: accounts[3].id, direction: "out",
+        amount: 890000, currency: "NGN", fee: 52.5, status: "failed",
+        fromBank: "Global Pilgrim Bank", fromAccount: accounts[3].number,
+        toBank: "Access Bank", toAccount: "0123456789", toName: "Customer One",
+        narration: "Vendor payment", risk: "medium", createdAt: iso(4 * DAY),
+        maker: "CUS-1001", checker: "SYSTEM", sessionId: "NIP-" + Date.now()
+      }
+    ];
+
+    const journals = [];
+    const J = (date, narration, ref, lines, by) => journals.push({
+      id: GP.uid("JE"), date, narration, ref, lines, postedBy: by || "SYSTEM", postedAt: date, status: "posted"
+    });
+
+    J(iso(420 * DAY), "Opening share capital — Global Pilgrim Bank Plc", "CAP-0001", [
+      { code: "1000", name: "Cash & Settlement Assets", type: "asset", debit: 500000000, credit: 0, currency: "NGN" },
+      { code: "3000", name: "Share Capital", type: "equity", debit: 0, credit: 500000000, currency: "NGN" }
+    ], "ADM-001");
+
+    accounts.forEach(a => {
+      if (a.balance > 0) {
+        const c = customers.find(x => x.id === a.customerId);
+        J(a.openedAt, "Opening balance — " + (c ? c.name : a.customerId), "OPEN-" + a.number, [
+          { code: "1000", name: "Cash & Settlement Assets", type: "asset", debit: a.balance, credit: 0, currency: a.currency },
+          { code: "2000-" + a.number, name: "Deposit — " + (c ? c.name : a.number), type: "liability", debit: 0, credit: a.balance, currency: a.currency }
+        ], "SYSTEM");
+      }
+    });
+
+    J(iso(30 * DAY), "Trading & market income — realised", "TRD-0001", [
+      { code: "1200", name: "Trading & Market Clearing", type: "asset", debit: 4250000, credit: 0, currency: "NGN" },
+      { code: "4100", name: "Trading & Market Income", type: "income", debit: 0, credit: 4250000, currency: "NGN" }
+    ], "SYSTEM");
+    J(iso(20 * DAY), "Fee & commission income — NIP transfers", "FEE-0001", [
+      { code: "1000", name: "Cash & Settlement Assets", type: "asset", debit: 1860000, credit: 0, currency: "NGN" },
+      { code: "4000", name: "Fees & Commission Income", type: "income", debit: 0, credit: 1860000, currency: "NGN" }
+    ], "SYSTEM");
+    J(iso(15 * DAY), "Operating expenses — technology & staff", "OPX-0001", [
+      { code: "5000", name: "Operating Expenses", type: "expense", debit: 920000, credit: 0, currency: "NGN" },
+      { code: "5100", name: "Staff Costs", type: "expense", debit: 1480000, credit: 0, currency: "NGN" },
+      { code: "1000", name: "Cash & Settlement Assets", type: "asset", debit: 0, credit: 2400000, currency: "NGN" }
+    ], "SYSTEM");
+
+    const instruments = [
+      { symbol: "PGC", name: "Pilgrim Coin", market: "Crypto", price: 0.5, prev: 0.5, vol: 0.012, currency: "USD", icon: "🪙" },
+      { symbol: "GPSC", name: "Global Pilgrim Share", market: "Equities", price: 5, prev: 5, vol: 0.008, currency: "USD", icon: "📜" },
+      { symbol: "BTCUSD", name: "Bitcoin / USD", market: "Crypto", price: 96420, prev: 96110, vol: 0.006, currency: "USD", icon: "₿" },
+      { symbol: "ETHUSD", name: "Ethereum / USD", market: "Crypto", price: 3280.5, prev: 3268.2, vol: 0.007, currency: "USD", icon: "Ξ" },
+      { symbol: "XAUUSD", name: "Gold Spot", market: "Metals", price: 2640.8, prev: 2632.4, vol: 0.003, currency: "USD", icon: "🥇" },
+      { symbol: "EURUSD", name: "Euro / US Dollar", market: "Forex", price: 1.0862, prev: 1.0851, vol: 0.0015, currency: "USD", icon: "🇪🇺" },
+      { symbol: "GBPUSD", name: "Sterling / US Dollar", market: "Forex", price: 1.2714, prev: 1.2732, vol: 0.0016, currency: "USD", icon: "🇬🇧" },
+      { symbol: "USDJPY", name: "US Dollar / Yen", market: "Forex", price: 154.22, prev: 154.05, vol: 0.0018, currency: "USD", icon: "🇯🇵" },
+      { symbol: "USOIL", name: "Crude Oil WTI", market: "Energy", price: 71.42, prev: 70.88, vol: 0.005, currency: "USD", icon: "🛢️" },
+      { symbol: "NAS100", name: "Nasdaq 100", market: "Indices", price: 20850.4, prev: 20790.1, vol: 0.004, currency: "USD", icon: "📊" },
+      { symbol: "SPX500", name: "S&P 500", market: "Indices", price: 5930.2, prev: 5918.6, vol: 0.003, currency: "USD", icon: "📈" },
+      { symbol: "AAPL", name: "Apple Inc.", market: "Equities", price: 243.18, prev: 241.9, vol: 0.004, currency: "USD", icon: "🍎" }
+    ].map(i => {
+      const hist = [];
+      let p = i.prev;
+      for (let k = 0; k < 48; k++) {
+        p = p * (1 + (Math.random() - 0.48) * i.vol * 2.2);
+        hist.push(Number(p.toFixed(i.price < 10 ? 4 : 2)));
+      }
+      hist[hist.length - 1] = i.price;
+      return Object.assign(i, { history: hist });
+    });
+
+    const wallets = [
+      { id: "WAL-USD", currency: "USD", country: "United States", address: "GPUSD-8f3a2c91-4b7e-US", mined: 250, rate: 50, network: "6G-001" },
+      { id: "WAL-GBP", currency: "GBP", country: "United Kingdom", address: "GPGBP-2d91ab77-9c31-UK", mined: 150, rate: 50, network: "5G-001" },
+      { id: "WAL-CNY", currency: "CNY", country: "China", address: "GPCNY-71ce44a2-3f08-CN", mined: 300, rate: 50, network: "6G-001" },
+      { id: "WAL-NGN", currency: "NGN", country: "Nigeria", address: "GPNGN-b40f9d15-77ae-NG", mined: 500, rate: 50, network: "4G-001" },
+      { id: "WAL-EUR", currency: "EUR", country: "European Union", address: "GPEUR-c58e1a09-2d64-EU", mined: 200, rate: 50, network: "5G-001" },
+      { id: "WAL-PGC", currency: "PGC", country: "Global", address: "GPPGC-0x9f4c22d8a1e6", mined: 1000, rate: 50, network: "SAT-001" }
+    ];
+
+    const cards = [
+      { id: "CRD-1001", customerId: "CUS-1006", brand: "Visa", type: "Virtual Debit", currency: "USD", number: "4539 1182 7740 5521", cvv: "418", expiry: "09/29", bin: "453911", serial: "4G-001", status: "active", balance: 12500, createdAt: iso(60 * DAY) },
+      { id: "CRD-1002", customerId: "CUS-1006", brand: "Mastercard", type: "Virtual Debit", currency: "NGN", number: "5412 7730 1184 9022", cvv: "772", expiry: "11/28", bin: "541277", serial: "5G-001", status: "active", balance: 850000, createdAt: iso(45 * DAY) },
+      { id: "CRD-1003", customerId: "CUS-1001", brand: "Verve", type: "Virtual Debit", currency: "NGN", number: "5061 9922 4471 0083", cvv: "305", expiry: "03/29", bin: "506199", serial: "3G-001", status: "active", balance: 240000, createdAt: iso(30 * DAY) }
+    ];
+
+    const chats = [
+      {
+        id: "CHT-1006", customerId: "CUS-1006", updatedAt: iso(0.05 * DAY),
+        messages: [
+          { from: "customer", text: "Good morning. I initiated a USD transfer to Standard Chartered earlier — can you confirm the SWIFT status?", at: iso(0.2 * DAY) },
+          { from: "admin", text: "Good morning. The SWIFT MT103 was acknowledged by the receiving institution. Settlement is expected within the current cycle.", at: iso(0.15 * DAY) },
+          { from: "customer", text: "Thank you. Also, is the Pilgrim Coin robot active on my account?", at: iso(0.05 * DAY) },
+          { from: "admin", text: "Robot trading is enabled per customer consent. You can pause it any time from Trading → Robot Control.", at: iso(0.04 * DAY) }
+        ]
+      },
+      {
+        id: "CHT-1001", customerId: "CUS-1001", updatedAt: iso(1 * DAY),
+        messages: [
+          { from: "customer", text: "Please confirm the status of my salary credit.", at: iso(1.1 * DAY) },
+          { from: "admin", text: "It is pending maker-checker approval. Once the checker authorises it, the credit posts immediately.", at: iso(1 * DAY) }
+        ]
+      }
+    ];
+
+    const audit = [
+      { id: "AUD-001", actor: "ADM-001", action: "LOGIN", detail: "Administrator signed in from Lagos, NG · 102.89.44.12", at: iso(0.02 * DAY), ip: "102.89.44.12" },
+      { id: "AUD-002", actor: "ADM-001", action: "CREDIT_INITIATED", detail: "Credit of ₦3,200,000 initiated for Adewale Johnson — pending checker", at: iso(0.4 * DAY), ip: "102.89.44.12" },
+      { id: "AUD-003", actor: "SYSTEM", action: "FRAUD_ALERT", detail: "Velocity rule triggered on account 0100000013 — 4 outbound transfers in 10 minutes", at: iso(0.6 * DAY), ip: "internal" },
+      { id: "AUD-004", actor: "ADM-001", action: "KYC_VERIFIED", detail: "BVN and NIN verified for Chiamaka Okafor", at: iso(1.4 * DAY), ip: "102.89.44.12" },
+      { id: "AUD-005", actor: "SYSTEM", action: "SETTLEMENT", detail: "NIP net settlement cycle completed — 3 institutions, ₦8,420,000 cleared", at: iso(1.8 * DAY), ip: "internal" }
+    ];
+
+    const alerts = [
+      { id: "ALR-001", level: "high", title: "Transaction velocity", detail: "Account 0100000013 recorded 4 outbound transfers within 10 minutes.", at: iso(0.6 * DAY), status: "open", customerId: "CUS-1006" },
+      { id: "ALR-002", level: "medium", title: "High-value credit pending", detail: "₦3,200,000 credit awaiting dual authorization.", at: iso(0.4 * DAY), status: "open", customerId: "CUS-1001" },
+      { id: "ALR-003", level: "low", title: "New device sign-in", detail: "Customer signed in from a new device in Abuja.", at: iso(1.1 * DAY), status: "reviewed", customerId: "CUS-1002" }
+    ];
+
+    const institutions = [
+      { id: "INS-001", name: "Global Pilgrim Bank Plc", code: "999001", type: "Commercial Bank", status: "licensed", capital: 200000000000, liquidity: 68.4, branches: 6 },
+      { id: "INS-002", name: "Zenith Bank Plc", code: "057", type: "Commercial Bank", status: "licensed", capital: 289000000000, liquidity: 71.2, branches: 420 },
+      { id: "INS-003", name: "Access Bank Plc", code: "044", type: "Commercial Bank", status: "licensed", capital: 251000000000, liquidity: 66.8, branches: 380 },
+      { id: "INS-004", name: "Guaranty Trust Bank", code: "058", type: "Commercial Bank", status: "licensed", capital: 242000000000, liquidity: 74.1, branches: 240 },
+      { id: "INS-005", name: "Kuda Microfinance Bank", code: "50211", type: "Microfinance Bank", status: "licensed", capital: 12000000000, liquidity: 58.5, branches: 1 }
+    ];
+
+    const branches = [
+      { id: "BR-001", name: "Lagos Head Office", city: "Lagos", country: "Nigeria", code: "GP-LAG-001", status: "open" },
+      { id: "BR-002", name: "Abuja Corporate Branch", city: "Abuja", country: "Nigeria", code: "GP-ABJ-002", status: "open" },
+      { id: "BR-003", name: "Kano Regional Branch", city: "Kano", country: "Nigeria", code: "GP-KAN-003", status: "open" },
+      { id: "BR-004", name: "Port Harcourt Branch", city: "Port Harcourt", country: "Nigeria", code: "GP-PHC-004", status: "open" },
+      { id: "BR-005", name: "London Representative Office", city: "London", country: "United Kingdom", code: "GP-LON-005", status: "open" },
+      { id: "BR-006", name: "Shanghai Representative Office", city: "Shanghai", country: "China", code: "GP-SHA-006", status: "open" }
+    ];
+
+    return {
+      meta: { version: VERSION, createdAt: iso(0), seededAt: iso(0) },
+      admin: {
+        id: "ADM-001", name: "Olawale Abdul-ganiyu Adeshina", alias: "Adegan95",
+        email: "adegan95@gmail.com", username: "adegan95", password: "Adegan95@2026",
+        bvn: "22203477535", role: "Super Administrator", mfa: true, checkerPin: "2468",
+        mainBalance: 18900000, profitBalance: 3750000, lastLogin: iso(0.02 * DAY)
+      },
+      settings: {
+        bankName: "Global Pilgrim Bank Plc", swift: "GPBKNGLA", code: "999001",
+        baseCurrency: "NGN", makerChecker: true, dualAuthThreshold: 1000000,
+        fraudMonitoring: true, sessionMonitoring: true, ipRestriction: false,
+        autoSettlement: true, robotTrading: true, dashboardMode: "general"
+      },
+      customers, accounts, transactions, journals, instruments, wallets, cards,
+      chats, audit, alerts, institutions, branches,
+      trading: {
+        positions: [], trades: [], robot: true, realized: 0, unrealized: 0,
+        lastTick: iso(0), pgcPrice: 0.5, gpscPrice: 5
+      },
+      sessions: [
+        { id: "SES-001", user: "ADM-001", device: "Chrome · Windows", ip: "102.89.44.12", location: "Lagos, NG", at: iso(0.02 * DAY), current: true }
+      ],
+      notifications: [
+        { id: "NTF-001", title: "Dual authorization required", detail: "₦3,200,000 credit awaiting checker approval.", at: iso(0.4 * DAY), read: false },
+        { id: "NTF-002", title: "Fraud rule triggered", detail: "Velocity alert on account 0100000013.", at: iso(0.6 * DAY), read: false }
+      ]
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* State persistence                                                  */
+  /* ------------------------------------------------------------------ */
+  let state = null;
+  let saveTimer = null;
+
+  GP.load = function () {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.meta && parsed.meta.version === VERSION) return parsed;
+      }
+    } catch (e) { console.warn("State load failed", e); }
+    const fresh = seedState();
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(fresh)); } catch (e) {}
+    return fresh;
+  };
+
+  GP.save = function (immediate) {
+    if (!state) return;
+    const write = () => {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+      catch (e) { console.warn("State save failed", e); }
+    };
+    if (immediate) { clearTimeout(saveTimer); write(); return; }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(write, 180);
+  };
+
+  GP.reset = function () {
+    localStorage.removeItem(STORE_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    location.reload();
+  };
+
+  GP.state = () => state;
+
+  /* ------------------------------------------------------------------ */
+  /* Lookups                                                            */
+  /* ------------------------------------------------------------------ */
+  GP.customer = id => state.customers.find(c => c.id === id);
+  GP.account = id => state.accounts.find(a => a.id === id);
+  GP.accountsOf = cid => state.accounts.filter(a => a.customerId === cid);

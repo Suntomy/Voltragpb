@@ -1,0 +1,16 @@
+      </div>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#platform">Platform</a>
+      <a href="#currencies">Currencies</a>
+      <a href="#markets">Markets</a>
+      <a href="#security">Security</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-cta">
+      <button class="btn btn-ghost btn-sm" data-open-auth="customer">Internet Banking</button>
+      <button class="btn btn-gold btn-sm" data-open-auth="admin">Admin Portal</button>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+    </div>
+  </nav>
+

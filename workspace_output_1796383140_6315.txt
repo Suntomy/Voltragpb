@@ -1,0 +1,7 @@
+200
+1
+  Health     : http://localhost:8090/api/health
+  Robot core : http://localhost:8090/api/robot/status
+  Forex      : http://localhost:8090/forex.html
+  Started    : 2026-12-04T11:13:09.570Z
+

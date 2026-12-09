@@ -1,0 +1,62 @@
+/* ============================================================================
+   GLOBAL PILGRIM UNIVERSAL BANKING & FINANCIAL MARKET SYSTEM
+   app.js — Core engine: state, double-entry ledger, auth, router, shell
+   Founder & Owner: Olawale Abdul-ganiyu Adeshina ("Adegan95")
+   ============================================================================ */
+(function () {
+  "use strict";
+
+  const GP = window.GP = window.GP || {};
+  const VERSION = "1.0.0";
+  const STORE_KEY = "gp_universal_bank_v1";
+  const SESSION_KEY = "gp_session_v1";
+
+  /* ------------------------------------------------------------------ */
+  /* Utilities                                                          */
+  /* ------------------------------------------------------------------ */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  GP.$ = $; GP.$$ = $$;
+
+  GP.esc = function (v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  };
+
+  GP.uid = function (p) {
+    return (p || "ID") + "-" + Date.now().toString(36).toUpperCase() +
+      Math.random().toString(36).slice(2, 6).toUpperCase();
+  };
+
+  GP.ref = function () {
+    const d = new Date();
+    const ymd = d.getFullYear().toString() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+    return "GP" + ymd + Math.floor(100000 + Math.random() * 900000);
+  };
+
+  GP.now = () => new Date().toISOString();
+
+  GP.fmtDate = function (iso, withTime) {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (isNaN(d)) return "—";
+    const date = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    if (!withTime) return date;
+    return date + " · " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  };
+
+  const CUR = {
+    NGN: { sym: "₦", name: "Nigerian Naira", flag: "🇳🇬", country: "Nigeria" },
+    USD: { sym: "$", name: "US Dollar", flag: "🇺🇸", country: "United States" },
+    GBP: { sym: "£", name: "Pound Sterling", flag: "🇬🇧", country: "United Kingdom" },
+    CNY: { sym: "¥", name: "Chinese Yuan", flag: "🇨🇳", country: "China" },
+    EUR: { sym: "€", name: "Euro", flag: "🇪🇺", country: "European Union" }
+  };
+  GP.CUR = CUR;
+
+  GP.money = function (amount, cur) {
+    cur = cur || "NGN";
+---
+149:  function seedState() {

@@ -1,0 +1,3 @@
+OK-server
+{"detail":"Not Found"}---
+{"detail":"Method Not Allowed"}

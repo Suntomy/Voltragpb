@@ -1,0 +1,42 @@
+=== END ===
+=== END ===
+=== BROWSER STATE ===
+URL: http://localhost:8090/
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: Clicked: #loginBtn
+Warning: Overlay/modal detected - consider using dismiss_overlay
+
+Interactive elements (50):
+  [25] button "✕"
+  [26] button "Customer"
+  [27] button "Administrator"
+  [28] input
+  [29] input type="password"
+  [30] button type="button" "SHOW"
+  [31] button type="submit" "Secure Sign In"
+  [43] button "New to Global Pilgrim? Open an account"
+  [44] button "◈Overview"
+  [45] button "⌁Live Terminal"
+  [46] button "👥Customers"
+  [47] button "▤Accounts"
+  [48] button "⇄Transactions2"
+  [49] button "⇢Transfers & NIP"
+  [50] button "☰Bulk Payments"
+  [51] button "⚖Settlement"
+  [52] button "📒General Ledger"
+  [53] button "📑Financial Statements"
+  [54] button "📈Trading Desk"
+  [55] button "％Profit & Loss"
+  [56] button "🏛Central Banking"
+  [57] button "🏦Institutions"
+  [58] button "📍Branches"
+  [59] button "🛡Compliance"
+  [60] button "🧾Audit Trail"
+  [61] button "⛏Wallets & Mining"
+  [62] button "💳Card Management"
+  [63] button "💬Live Chat"
+  [64] button "⚙Settings"
+  [66] button "🔔"
+  [67] button "💬"
+  [68] button "⏻"
+  [69] button "↻ Refresh"

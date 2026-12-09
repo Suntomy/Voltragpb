@@ -1,0 +1,56 @@
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal-card">
+    <button class="modal-close" id="authClose" aria-label="Close">✕</button>
+    <div class="modal-logo">
+      <div class="brand-mark" style="width:38px;height:38px;font-size:15px">GP</div>
+      <div><div class="brand-name" style="font-size:14px">Global Pilgrim Bank</div><div class="brand-sub" style="font-size:8.5px">Secure Access Gateway</div></div>
+    </div>
+    <h3 id="authTitle" style="font-family:var(--display);font-size:20px;margin-bottom:6px">Welcome back</h3>
+    <p class="small muted" id="authSub" style="margin-bottom:18px">Sign in to your Pilgrim banking workspace.</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth-tab="customer">Customer</button>
+      <button class="auth-tab" data-auth-tab="admin">Administrator</button>
+    </div>
+
+    <!-- login -->
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginUser">Email or Username</label>
+        <input class="input" id="loginUser" autocomplete="username" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <div class="pw-wrap">
+          <input class="input" id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" required>
+          <button type="button" class="pw-toggle" data-pw="loginPass">SHOW</button>
+        </div>
+      </div>
+      <div class="auth-error" id="loginError"></div>
+      <button class="btn btn-gold btn-block" type="submit" id="loginBtn">Secure Sign In</button>
+      <div class="demo-creds" id="demoCreds"></div>
+    </form>
+
+    <!-- signup -->
+    <form id="signupForm" class="hidden">
+      <div class="grid2">
+        <div class="field"><label for="suFirst">First Name</label><input class="input" id="suFirst" placeholder="Olawale" required></div>
+        <div class="field"><label for="suLast">Last Name</label><input class="input" id="suLast" placeholder="Adeshina" required></div>
+      </div>
+      <div class="field"><label for="suEmail">Email Address</label><input class="input" id="suEmail" type="email" placeholder="you@example.com" required></div>
+      <div class="field"><label for="suPhone">Phone Number</label><input class="input" id="suPhone" placeholder="+234 800 000 0000" required></div>
+      <div class="grid2">
+        <div class="field"><label for="suBvn">BVN</label><input class="input" id="suBvn" maxlength="11" placeholder="11 digits" required></div>
+        <div class="field"><label for="suNin">NIN</label><input class="input" id="suNin" maxlength="11" placeholder="11 digits" required></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="suCur">Primary Currency</label>
+          <select class="input" id="suCur"><option>NGN</option><option>USD</option><option>GBP</option><option>CNY</option><option>EUR</option></select>
+        </div>
+        <div class="field"><label for="suType">Account Type</label>
+          <select class="input" id="suType"><option>Current</option><option>Savings</option><option>Domiciliary</option><option>Corporate</option></select>
+        </div>
+      </div>
+      <div class="field"><label for="suPass">Password</label>
+        <div class="pw-wrap">
+          <input class="input" id="suPass" type="password" placeholder="Minimum 8 characters" required minlength="8">

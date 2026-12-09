@@ -1,0 +1,133 @@
+      <button class="small muted" id="switchAuthMode" style="text-decoration:underline">New to Global Pilgrim? Open an account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APPLICATION ==================== -->
+<div id="app" class="hidden">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">GP</div>
+        <div><div class="brand-name">Global Pilgrim</div><div class="brand-sub">Universal Bank</div></div>
+      </div>
+      <nav id="sideNav" aria-label="Main navigation"></nav>
+      <div class="sidebar-foot">
+        <div class="flex gap6" style="margin-bottom:6px"><span class="dot" style="color:var(--emerald)"></span><span>Core banking online</span></div>
+        <div>v1.0.0 · Build 2026.12</div>
+        <div style="margin-top:8px">Founder: Adegan95</div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+          <div>
+            <div class="crumb" id="crumb">Global Pilgrim / Overview</div>
+            <h1 id="pageTitle">Dashboard</h1>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-btn" id="notifBtn" title="Notifications">🔔<span class="ping"></span></button>
+          <button class="icon-btn" id="chatBtn" title="Live chat">💬</button>
+          <div class="user-chip">
+            <div class="avatar" id="userAvatar">GP</div>
+            <div><div class="nm" id="userName">User</div><div class="rl" id="userRole">Customer</div></div>
+          </div>
+          <button class="icon-btn" id="logoutBtn" title="Sign out">⏻</button>
+        </div>
+      </header>
+      <main class="content" id="content"></main>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<!-- Hidden AI robot engine (minified, loaded externally) -->
+<script src="robot.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
+---CSS classes---
+117:.badge{
+122:.badge.green{color:#7df3cf;border-color:rgba(34,211,165,.4);background:rgba(34,211,165,.1)}
+123:.badge.gold{color:var(--gold-2);border-color:rgba(232,182,76,.4);background:rgba(232,182,76,.1)}
+124:.badge.red{color:#ffaab2;border-color:rgba(244,91,105,.4);background:rgba(244,91,105,.1)}
+125:.badge.blue{color:#9cc4ff;border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.12)}
+126:.badge.amber{color:#ffd28a;border-color:rgba(245,165,36,.4);background:rgba(245,165,36,.1)}
+154:.table-wrap{overflow-x:auto;margin:0 -6px}
+155:.table-wrap table{min-width:640px}
+156:.empty{padding:34px;text-align:center;color:var(--muted-2);font-size:13px}
+158:.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:18px}
+159:.tab{padding:10px 15px;font-size:13px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;transition:.18s}
+160:.tab:hover{color:var(--text)}
+161:.tab.active{color:var(--gold-2);border-bottom-color:var(--gold)}
+163:.progress{height:7px;border-radius:20px;background:rgba(255,255,255,.07);overflow:hidden}
+164:.progress > i{display:block;height:100%;border-radius:20px;background:var(--grad-gold);transition:width .6s ease}
+263:.module-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+264:.module{
+269:.module:hover{transform:translateY(-4px);border-color:rgba(232,182,76,.4);box-shadow:0 20px 44px rgba(0,0,0,.4)}
+270:.module .ico{
+274:.module h3{font-family:var(--display);font-size:14.5px;font-weight:600;margin-bottom:7px}
+275:.module p{font-size:12px;line-height:1.65;color:var(--muted)}
+276:.module .num{position:absolute;right:16px;top:14px;font-family:var(--mono);font-size:11px;color:var(--muted-2)}
+278:.currency-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+279:.currency-card{
+284:.currency-card:hover{border-color:rgba(34,211,165,.35);transform:translateY(-3px)}
+285:.currency-flag{font-size:24px;margin-bottom:12px}
+286:.currency-code{font-family:var(--display);font-weight:700;font-size:17px}
+287:.currency-name{font-size:11.5px;color:var(--muted);margin-top:2px}
+288:.currency-rate{font-family:var(--mono);font-size:11px;color:var(--emerald);margin-top:12px}
+394:.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+395:.page-head h2{font-family:var(--display);font-size:23px;font-weight:700;letter-spacing:-.5px}
+396:.page-head p{font-size:12.5px;color:var(--muted);margin-top:5px;max-width:640px;line-height:1.6}
+399:.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+400:.kpi{
+404:.kpi::before{content:"";position:absolute;right:-30px;top:-40px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(232,182,76,.14),transparent 70%)}
+405:.kpi-label{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+406:.kpi-value{font-family:var(--display);font-size:23px;font-weight:700;margin:10px 0 5px;letter-spacing:-.6px}
+407:.kpi-foot{font-size:11px;color:var(--muted-2);display:flex;gap:6px;align-items:center}
+408:.kpi-foot .up{color:var(--emerald)}
+409:.kpi-foot .down{color:var(--red)}
+411:.dash-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+412:.dash-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+419:.activity{display:flex;flex-direction:column;gap:2px;max-height:330px;overflow-y:auto}
+420:.act-row{display:flex;align-items:center;gap:12px;padding:11px 8px;border-radius:9px;transition:.15s}
+421:.act-row:hover{background:rgba(255,255,255,.03)}
+431:.mini-list{display:flex;flex-direction:column;gap:11px}
+438:.terminal-wrap{
+442:.terminal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:rgba(34,211,165,.06);border-bottom:1px solid rgba(34,211,165,.18);flex-wrap:wrap}
+443:.terminal-head .tt{font-family:var(--mono);font-size:11px;letter-spacing:1.4px;color:var(--emerald);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+444:.terminal-body{position:relative;height:300px;background:radial-gradient(circle at 50% 50%,#061420,#03080f 75%)}
+445:.terminal-body canvas{width:100%;height:100%;display:block}
+446:.term-overlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px}
+447:.term-topline{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:rgba(110,240,200,.65);letter-spacing:1px}
+448:.term-feed{font-family:var(--mono);font-size:10px;line-height:1.75;color:rgba(110,240,200,.8);max-height:110px;overflow:hidden;text-shadow:0 0 8px rgba(34,211,165,.35)}
+449:.term-feed div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+450:.term-feed .t{color:rgba(142,163,200,.7)}
+451:.term-feed .ok{color:#6ef0c8}
+452:.term-feed .warn{color:#ffd28a}
+453:.term-feed .bad{color:#ff9aa4}
+454:.term-console{display:flex;gap:8px;padding:10px 12px;background:#03080f;border-top:1px solid rgba(34,211,165,.16);align-items:center}
+455:.term-console span{font-family:var(--mono);font-size:12px;color:var(--emerald)}
+456:.term-console input{flex:1;background:transparent;border:0;outline:none;font-family:var(--mono);font-size:12px;color:#b9f5e2}
+457:.term-console input::placeholder{color:rgba(142,163,200,.45)}
+458:.term-out{font-family:var(--mono);font-size:11px;line-height:1.7;color:var(--muted);padding:10px 14px;max-height:150px;overflow-y:auto;background:#03080f;border-top:1px solid rgba(34,211,165,.1);white-space:pre-wrap}
+459:.term-out .ok{color:var(--emerald)}
+460:.term-out .bad{color:var(--red)}
+461:.net-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+462:.net-card{padding:12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.025);text-align:center}
+463:.net-card .ni{font-size:16px;margin-bottom:6px}
+464:.net-card b{display:block;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+465:.net-card .st{font-size:9px;color:var(--emerald);font-family:var(--mono);margin-top:4px}
+466:.net-card .bar{height:3px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:7px;overflow:hidden}
+467:.net-card .bar i{display:block;height:100%;background:var(--emerald);animation:pulseBar 2.4s ease-in-out infinite}
+471:.acct-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+472:.acct-card{
+476:.acct-card::before{content:"";position:absolute;right:-40px;bottom:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(232,182,76,.18),transparent 70%)}
+477:.acct-card .cur{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold-2);font-weight:700}
+478:.acct-card .bal{font-family:var(--display);font-size:25px;font-weight:700;margin:9px 0 4px;letter-spacing:-.8px}
+479:.acct-card .num{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:1px}
+480:.acct-card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:10px;color:var(--muted-2)}
