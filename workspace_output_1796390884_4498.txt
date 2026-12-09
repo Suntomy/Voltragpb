@@ -1,0 +1,20 @@
+=== BROWSER STATE ===
+URL: http://127.0.0.1:8080/index.html
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: JS result: submitted
+Warning: Overlay/modal detected - consider using dismiss_overlay
+
+Interactive elements (56):
+  [27] button "✕"
+  [28] button "Customer"
+  [29] button "Administrator"
+  [30] input
+  [31] input type="password"
+=== BROWSER STATE ===
+URL: http://127.0.0.1:8080/index.html
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: JS result: {"sess":"{\"role\":\"admin\",\"id\":\"ADM-001\",\"name\":\"Olawale Abdul-ganiyu Adeshina\",\"alias\":\"Adegan95\",\"at\":\"2026-12-04T13:28:05.043Z\"}","err":"","cls":"modal","chooser":false}
+Warning: Overlay/modal detected - consider using dismiss_overlay
+
+Interactive elements (56):
+  [27] button "✕"

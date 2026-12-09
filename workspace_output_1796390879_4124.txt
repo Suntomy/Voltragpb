@@ -1,0 +1,20 @@
+=== BROWSER STATE ===
+URL: http://127.0.0.1:8080/index.html
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: JS result: {"sess":null,"err":"","cls":"modal"}
+Warning: Overlay/modal detected - consider using dismiss_overlay
+
+Interactive elements (34):
+  [0] a "GP
+      
+        Global Pilgrim Bank Plc
+        Universal" -> #top
+  [1] a "Platform" -> #platform
+  [2] a "Currencies" -> #currencies
+  [3] a "Markets" -> #markets
+  [4] a "Forex Terminal" -> forex.html
+  [5] a "Security" -> #security
+  [6] a "Contact" -> #contact
+  [7] button "Internet Banking"
+  [8] button "Admin Portal"
+  [10] button "Open an Account →"

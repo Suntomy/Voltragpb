@@ -1,0 +1,51 @@
+1206:  function openAuth(role) {
+1207-    authRole = role === "admin" ? "admin" : "customer";
+1208-    authMode = role === "signup" ? "signup" : "login";
+1209-    const modal = $("#authModal");
+1210-    modal.classList.add("open");
+1211-    document.body.classList.add("locked");
+1212-    setAuthMode(authMode);
+1213-    setAuthRole(authRole);
+1214-    setTimeout(() => { const f = authMode === "signup" ? $("#suFirst") : $("#loginUser"); if (f) f.focus(); }, 120);
+1215-  }
+1216-
+1217-  function closeAuth() {
+1218-    $("#authModal").classList.remove("open");
+1217:  function closeAuth() {
+1218-    $("#authModal").classList.remove("open");
+1219-    document.body.classList.remove("locked");
+1220-  }
+1221-
+1222-  function setAuthRole(role) {
+1223-    authRole = role;
+1319:  function showDashboardChooser() {
+1320-    const modes = [
+1321-      { id: "general", icon: "◈", name: "General Command Center", desc: "All divisions, KPIs, approvals and live terminal." },
+1322-      { id: "central", icon: "🏛", name: "Central Banking", desc: "Institutions, supervision, reserves and stability." },
+1323-      { id: "commercial", icon: "🏦", name: "Commercial Banking", desc: "Customers, deposits, accounts and credit." },
+1324-      { id: "treasury", icon: "📈", name: "Treasury & Markets", desc: "Trading, settlement, liquidity and P&L." },
+1325-      { id: "compliance", icon: "🛡", name: "Compliance & Audit", desc: "Fraud, limits, audit trail and controls." }
+1326-    ];
+1327-    const body = '<div style="display:grid;gap:10px">' + modes.map(m =>
+1328-      '<button class="quick" style="text-align:left;padding:14px;display:flex;gap:12px;align-items:center" data-mode="' + m.id + '">' +
+1329-      '<span style="font-size:20px">' + m.icon + '</span><span><b style="display:block;font-size:12.5px;color:var(--text)">' + m.name + '</b>' +
+1330-      '<span style="font-size:11px;color:var(--muted)">' + m.desc + "</span></span></button>"
+1331-    ).join("") + "</div>";
+1332-    const d = GP.dialog({
+1333-      title: "Choose your dashboard",
+1334-      sub: "Select the operating view you want to use. You can switch at any time from the overview.",
+1335-      body, wide: true,
+1336-      actions: '<button class="btn btn-ghost btn-sm" data-skip>Use General</button>'
+1337-    });
+1338-    d.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+1339-      state.settings.dashboardMode = b.dataset.mode;
+1340-      GP.save();
+1341-      d.closeDialog();
+1342-      GP.navigate(b.dataset.mode === "general" ? "overview" : b.dataset.mode === "central" ? "central" : b.dataset.mode === "commercial" ? "customers" : b.dataset.mode === "treasury" ? "trading" : "compliance");
+1343-      GP.toast("Dashboard set to " + b.querySelector("b").textContent + ".");
+1344-    });
+1345-    d.querySelector("[data-skip]").onclick = () => { d.closeDialog(); GP.navigate("overview"); };
+1346-  }
+1347-
+1348-  /* ------------------------------------------------------------------ */
+1349-  /* Boot                                                               */

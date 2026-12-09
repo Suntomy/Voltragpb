@@ -1,0 +1,8 @@
+=== BROWSER STATE ===
+URL: http://127.0.0.1:8080/index.html
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: JS result: {"hasGP":"object","sess":"admin","chooser":false,"modalHTML":"✕\nGP\nGlobal Pilgrim Bank\nSECURE ACCESS GATEWAY\nAdministrator access\n\nPrivileged access · MFA and audit logging enabled.\n\nCustomer\nAdministrator\nEMAIL OR USERNAME\nPASSWORD\nSHOW\nSecure Sign In\nAdministrator demo — username adegan95 · password Adegan95@2026\nNew to Global Pilgrim? Open an account"}
+Warning: Overlay/modal detected - consider using dismiss_overlay
+
+Interactive elements (56):
+  [27] button "✕"

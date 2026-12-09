@@ -1,0 +1,66 @@
+    authMode = mode;
+    $("#loginForm").classList.toggle("hidden", mode !== "login");
+    $("#signupForm").classList.toggle("hidden", mode !== "signup");
+    $("#switchAuthMode").textContent = mode === "login" ? "New to Global Pilgrim? Open an account" : "Already have an account? Sign in";
+    $("#authTitle").textContent = mode === "signup" ? "Open your Pilgrim account" : authRole === "admin" ? "Administrator access" : "Welcome back";
+  }
+
+  function initAuth() {
+    $$("[data-open-auth]").forEach(b => b.onclick = e => { e.preventDefault(); openAuth(b.dataset.openAuth); });
+    $("#authClose").onclick = closeAuth;
+    $("#authModal").addEventListener("click", e => { if (e.target.id === "authModal") closeAuth(); });
+    $$(".auth-tab").forEach(t => t.onclick = () => {
+      setAuthRole(t.dataset.authTab);
+      if (authMode === "signup" && t.dataset.authTab === "admin") setAuthMode("login");
+    });
+    $("#switchAuthMode").onclick = () => setAuthMode(authMode === "login" ? "signup" : "login");
+    $$(".pw-toggle").forEach(b => b.onclick = () => {
+      const inp = document.getElementById(b.dataset.pw);
+      inp.type = inp.type === "password" ? "text" : "password";
+      b.textContent = inp.type === "password" ? "SHOW" : "HIDE";
+    });
+
+    $("#loginForm").onsubmit = e => {
+      e.preventDefault();
+      const err = $("#loginError"); err.textContent = "";
+      try {
+        GP.login(authRole, $("#loginUser").value, $("#loginPass").value);
+        closeAuth();
+        GP.currentPage = authRole === "admin" ? "overview" : "home";
+        GP.render();
+        GP.toast("Signed in successfully.");
+        if (authRole === "admin") setTimeout(showDashboardChooser, 450);
+      } catch (ex) { err.textContent = ex.message; }
+    };
+
+    $("#signupForm").onsubmit = e => {
+      e.preventDefault();
+      const err = $("#signupError"); err.textContent = "";
+      try {
+        const first = $("#suFirst").value.trim();
+        const last = $("#suLast").value.trim();
+        const email = $("#suEmail").value.trim();
+        const phone = $("#suPhone").value.trim();
+        const bvn = $("#suBvn").value.trim();
+        const nin = $("#suNin").value.trim();
+        const cur = $("#suCur").value;
+        const type = $("#suType").value;
+        const pass = $("#suPass").value;
+        if (!first || !last) throw new Error("Enter your first and last name.");
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Enter a valid email address.");
+        if (!/^\+?[0-9\s\-]{7,16}$/.test(phone)) throw new Error("Enter a valid phone number.");
+        if (!/^\d{11}$/.test(bvn)) throw new Error("BVN must be exactly 11 digits.");
+        if (!/^\d{11}$/.test(nin)) throw new Error("NIN must be exactly 11 digits.");
+        if (pass.length < 8) throw new Error("Password must be at least 8 characters.");
+        if (state.customers.some(c => c.email.toLowerCase() === email.toLowerCase())) throw new Error("An account with this email already exists.");
+        const id = "CUS-" + (1000 + state.customers.length + 1);
+        const customer = {
+          id, firstName: first, lastName: last, name: first + " " + last,
+          email, phone, bvn, nin, password: pass, type: "Individual", status: "pending",
+          tier: 1, role: "customer", kyc: { bvn: true, nin: true, phone: true, id: false },
+          activationPaid: false, address: "—", occupation: "—", createdAt: GP.now(),
+          avatar: (first[0] + last[0]).toUpperCase()
+        };
+        state.customers.push(customer);
+        const acc = {
+          id: GP.uid("ACC"), number: acctNumber(1000000000 + state.accounts.length + 1),

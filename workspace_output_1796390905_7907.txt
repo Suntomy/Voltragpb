@@ -1,0 +1,8 @@
+=== BROWSER STATE ===
+URL: http://127.0.0.1:8080/index.html
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: JS result: {"nav":["◈Overview","⌁Live Terminal","👥Customers","▤Accounts","⇄Transactions2","⇢Transfers & NIP","☰Bulk Payments","⚖Settlement","📒General Ledger","📑Financial Statements","📈Trading Desk","％Profit & Loss","🏛Central Banking","🏦Institutions","📍Branches","🛡Compliance","🧾Audit Trail","⛏Wallets & Mining","⛏Pilgrim Mining","🏛Broker & CSCS","📱USSD · ATM · Recharge","🌍Global Directory","📜Licensing","☁Cloud & Robotics","💳Card Management","💬Live Chat","⚙Settings"],"page":"overview","pages":["overview","terminal","customers","accounts","transactions","transfers","bulk","settlement","ledger","statements","trading","pnl","central","institutions","branches","compliance","audit","wallets","cards","settings","home","transfer","profile","security","chat","mining","broker","licensing","cloud","payments","directory"]}
+Warning: Overlay/modal detected - consider using dismiss_overlay
+
+Interactive elements (56):
+  [27] button "✕"

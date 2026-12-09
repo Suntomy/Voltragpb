@@ -1,0 +1,6 @@
+=== BROWSER STATE ===
+URL: http://127.0.0.1:8080/index.html
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: JS result: ALL 31 PAGES OK
+Warning: Overlay/modal detected - consider using dismiss_overlay
+

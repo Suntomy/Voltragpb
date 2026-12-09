@@ -1,0 +1,21 @@
+6:   • /api/robot/*  — Pilgrim AI Robot reasoning endpoints (status, chat,
+8:   • /api/*        — reference REST surface for accounts, transfers, ledger,
+358:  if (pathname === "/api/health" || pathname === "/api/status") {
+372:  if (pathname === "/api/robot/status") {
+383:  if (pathname.startsWith("/api/robot/")) {
+389:    const action = pathname.replace("/api/robot/", "");
+410:  if (pathname === "/api/currencies") return json(res, 200, { ok: true, currencies: CURRENCIES });
+411:  if (pathname === "/api/banks") return json(res, 200, { ok: true, banks: BANKS });
+412:  if (pathname === "/api/divisions") return json(res, 200, { ok: true, divisions: DIVISIONS });
+413:  if (pathname === "/api/ledger/chart-of-accounts") return json(res, 200, { ok: true, ledger: LEDGER });
+414:  if (pathname === "/api/licences") return json(res, 200, { ok: true, tiers: LICENCE_TIERS });
+415:  if (pathname === "/api/market") {
+425:  if (pathname === "/api/accounts/name-enquiry") {
+448:  if (pathname === "/api/transfers") {
+477:  if (pathname === "/api/settlement") {
+490:  if (pathname === "/api/ledger/trial-balance") {
+533:      // SPA fallback for extensionless routes
+575:  if (pathname.startsWith("/api/")) {
+603:  console.log("  Health     : http://localhost:" + PORT + "/api/health");
+604:  console.log("  Robot core : http://localhost:" + PORT + "/api/robot/status");
+616 server.js
