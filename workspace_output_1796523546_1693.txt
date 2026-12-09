@@ -1,0 +1,103 @@
+    ctx.fillText("5 Ledgers", cx, cy + 4);
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Navigation                                                         */
+  /* ------------------------------------------------------------------ */
+  const ADMIN_NAV = [
+    { group: "Command" },
+    { id: "overview", label: "Overview", icon: "◈" },
+    { id: "terminal", label: "Live Terminal", icon: "⌁" },
+    { id: "customers", label: "Customers", icon: "👥" },
+    { id: "accounts", label: "Accounts", icon: "▤" },
+    { group: "Money movement" },
+    { id: "transactions", label: "Transactions", icon: "⇄" },
+    { id: "transfers", label: "Transfers & NIP", icon: "⇢" },
+    { id: "bulk", label: "Bulk Payments", icon: "☰" },
+    { id: "settlement", label: "Settlement", icon: "⚖" },
+    { group: "Finance" },
+    { id: "ledger", label: "General Ledger", icon: "📒" },
+    { id: "statements", label: "Financial Statements", icon: "📑" },
+    { id: "trading", label: "Trading Desk", icon: "📈" },
+    { id: "pnl", label: "Profit & Loss", icon: "％" },
+    { group: "Institution" },
+    { id: "central", label: "Central Banking", icon: "🏛" },
+    { id: "institutions", label: "Institutions", icon: "🏦" },
+    { id: "branches", label: "Branches", icon: "📍" },
+    { id: "compliance", label: "Compliance", icon: "🛡" },
+    { id: "audit", label: "Audit Trail", icon: "🧾" },
+    { group: "Operations" },
+    { id: "wallets", label: "Wallets & Mining", icon: "⛏" },
+    { id: "cards", label: "Card Management", icon: "💳" },
+    { id: "chat", label: "Live Chat", icon: "💬" },
+    { id: "settings", label: "Settings", icon: "⚙" }
+  ];
+
+  const CUSTOMER_NAV = [
+    { group: "Banking" },
+    { id: "home", label: "My Dashboard", icon: "◈" },
+    { id: "accounts", label: "Accounts", icon: "▤" },
+    { id: "transfer", label: "Transfer", icon: "⇢" },
+    { id: "transactions", label: "Transactions", icon: "⇄" },
+    { id: "cards", label: "Cards", icon: "💳" },
+    { group: "Wealth" },
+    { id: "trading", label: "Trading", icon: "📈" },
+    { id: "wallets", label: "Wallet Mining", icon: "⛏" },
+    { id: "statements", label: "Statements", icon: "📑" },
+    { group: "Account" },
+    { id: "profile", label: "Profile & KYC", icon: "👤" },
+    { id: "chat", label: "Support Chat", icon: "💬" },
+    { id: "security", label: "Security", icon: "🛡" }
+  ];
+
+  GP.ADMIN_NAV = ADMIN_NAV;
+  GP.CUSTOMER_NAV = CUSTOMER_NAV;
+  GP.pages = {};
+  GP.after = {};
+---
+  GP.pages.overview = function () {
+    const st = S();
+    const pending = st.transactions.filter(t => t.status === "pending");
+    const deposits = GP.totalDepositsNGN();
+    const pnl = GP.pnl();
+    const activeCust = st.customers.filter(c => c.status === "active").length;
+    const mode = st.settings.dashboardMode || "general";
+
+    const modes = [
+      { id: "general", label: "General" }, { id: "central", label: "Central" },
+      { id: "commercial", label: "Commercial" }, { id: "treasury", label: "Treasury" },
+      { id: "compliance", label: "Compliance" }
+    ];
+
+    const divisions = [
+      { n: "Central Banking", v: "Supervision & reserves", s: "online", p: 96 },
+      { n: "Commercial Banking", v: activeCust + " active customers", s: "online", p: 92 },
+      { n: "Accounting & Ledger", v: "5 currency ledgers", s: "online", p: 100 },
+      { n: "Payments & Settlement", v: "NIP · SWIFT · NIBSS", s: "online", p: 94 },
+      { n: "Trading & Investment", v: "PGC · GPSC · FX", s: "online", p: 88 },
+      { n: "Market Intelligence", v: "Live feeds", s: "online", p: 90 },
+      { n: "Communication & Chat", v: st.chats.length + " threads", s: "online", p: 97 },
+      { n: "Security & Compliance", v: st.alerts.filter(a => a.status === "open").length + " open alerts", s: "review", p: 84 }
+    ];
+
+    return U.head("Command Center", "Unified operating view across all eight divisions. Founder: Olawale Abdul-ganiyu Adeshina · Adegan95.",
+      '<button class="btn btn-ghost btn-sm" data-act="refresh">↻ Refresh</button>' +
+      '<button class="btn btn-gold btn-sm" data-act="navigate" data-page="terminal">Open Live Terminal</button>') +
+      '<div class="flex gap6" style="margin-bottom:16px;flex-wrap:wrap">' +
+      modes.map(m => '<button class="badge ' + (m.id === mode ? "gold" : "") + '" style="cursor:pointer;padding:7px 12px" data-act="switchDash" data-mode="' + m.id + '">' + m.label + " view</button>").join("") +
+      "</div>" +
+      '<div class="kpi-grid">' +
+      U.kpi("Total customer deposits", M(deposits, "NGN"), '<span class="up">▲ 4.8%</span> vs last cycle', "emerald") +
+      U.kpi("Active customers", activeCust + " / " + st.customers.length, "Tier 1–3 · KYC monitored") +
+      U.kpi("Pending approvals", String(pending.length), pending.length ? '<span class="down">●</span> maker–checker queue' : "Queue clear", "red") +
+      U.kpi("Net profit (period)", M(pnl.net, "NGN"), "Trading + fees + FX", "emerald") +
+      "</div>" +
+      '<div class="dash-grid">' +
+      '<div class="card"><div class="card-head"><div><div class="card-title">Deposit & market flow</div><div class="card-sub">Pilgrim Coin price trajectory · 6-second robot cycle</div></div>' +
+      '<span class="badge green">LIVE</span></div><canvas id="ovChart" style="width:100%;height:230px"></canvas></div>' +
+      '<div class="card"><div class="card-head"><div><div class="card-title">Approval queue</div><div class="card-sub">Dual authorization above ' + M(st.settings.dualAuthThreshold, "NGN") + "</div></div></div>" +
+      (pending.length ? pending.slice(0, 4).map(t =>
+        '<div class="act-row"><div class="flex gap10" style="flex:1"><div class="avatar" style="width:30px;height:30px;font-size:10px">' + esc((GP.customer(t.customerId) || {}).avatar || "GP") + "</div>" +
+        '<div><b style="font-size:12px;display:block">' + esc(t.toName || t.narration) + "</b>" +
+        '<span class="tiny muted">' + M(t.amount, t.currency) + " · " + esc(t.ref) + "</span></div></div>" +
+        '<button class="btn btn-emerald btn-xs" data-act="txApprove" data-id="' + t.id + '">Approve</button></div>'

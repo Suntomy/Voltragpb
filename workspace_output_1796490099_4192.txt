@@ -1,0 +1,29 @@
+22:  GP.esc = function (v) {
+28:  GP.uid = function (p) {
+59:  GP.money = function (amount, cur) {
+630:  GP.creditAccount = function (account, amount, narration, by, meta) {
+644:  GP.debitAccount = function (account, amount, narration, by, meta) {
+659:  GP.recordTx = function (tx) {
+670:  GP.nameEnquiry = function (accountNumber, bankCode) {
+684:  GP.executeTransfer = function (opts) {
+788:      GP.debitAccount(account, tx.amount, tx.narration + " — approved " + tx.ref, "ADM-001", { ref: tx.ref });
+----
+  GP.nameEnquiry = function (accountNumber, bankCode) {
+    const acct = GP.accountByNumber(accountNumber);
+    if (acct) {
+      const c = GP.customer(acct.customerId);
+      return { ok: true, name: c ? c.name : "Global Pilgrim Customer", bank: "Global Pilgrim Bank", code: "999001", number: acct.number };
+    }
+    const bank = BANKS.find(b => b.code === String(bankCode)) || BANKS[1];
+    const clean = String(accountNumber).replace(/\D/g, "");
+    if (clean.length !== 10) return { ok: false, message: "NUBAN account numbers must be 10 digits." };
+    const names = ["Emeka Nwosu", "Fatima Bello", "Tunde Bakare", "Ngozi Eze", "Ibrahim Sule", "Blessing Ojo", "Kelechi Obi", "Aisha Mohammed"];
+    const idx = Number(clean.slice(-2)) % names.length;
+    return { ok: true, name: names[idx], bank: bank.name, code: bank.code, number: clean };
+  };
+
+  GP.executeTransfer = function (opts) {
+    const {
+      customerId, accountId, toBank, toAccount, toName, amount, currency,
+      narration, channel, international
+    } = opts;

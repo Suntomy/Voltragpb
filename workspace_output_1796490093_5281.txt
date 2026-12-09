@@ -1,0 +1,5 @@
+pages_finance.js:843:  GP.pages.cards = function () {
+platform.js:583:      '<form data-form="ussdSend">' +
+platform.js:592:      '<form data-form="atmWithdraw">' +
+platform.js:814:  GP.actions["form:ussdSend"] = function (f) {
+platform.js:824:  GP.actions["form:atmWithdraw"] = function (f) {

@@ -1,0 +1,114 @@
+  function seedState() {
+    const now = Date.now();
+    const iso = ms => new Date(now - ms).toISOString();
+    const DAY = 86400000;
+
+    const customers = [
+      {
+        id: "CUS-0001", firstName: "Olawale", lastName: "Abdul-ganiyu Adeshina", name: "Olawale Abdul-ganiyu Adeshina",
+        alias: "Adegan95", email: "adegan95@gmail.com", phone: "+2348033000100",
+        bvn: "22203477535", nin: "11223344556", password: "Adegan95@2026",
+        type: "Individual", status: "active", tier: 3, role: "owner",
+        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+        address: "Global Pilgrim House, Victoria Island, Lagos", occupation: "Founder & Chairman",
+        createdAt: iso(420 * DAY), avatar: "OA"
+      },
+      {
+        id: "CUS-1001", firstName: "Adewale", lastName: "Johnson", name: "Adewale Johnson",
+        email: "adewale.johnson@example.com", phone: "+2348031234567",
+        bvn: "22123456789", nin: "12345678901", password: "Customer@2026",
+        type: "Individual", status: "active", tier: 3, role: "customer",
+        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+        address: "12 Adeola Odeku Street, Victoria Island, Lagos", occupation: "Oil & Gas Consultant",
+        createdAt: iso(300 * DAY), avatar: "AJ"
+      },
+      {
+        id: "CUS-1002", firstName: "Chiamaka", lastName: "Okafor", name: "Chiamaka Okafor",
+        email: "chiamaka.okafor@example.com", phone: "+2348065554433",
+        bvn: "22876543210", nin: "98765432101", password: "Customer@2026",
+        type: "Individual", status: "active", tier: 3, role: "customer",
+        kyc: { bvn: true, nin: true, phone: true, id: false }, activationPaid: true,
+        address: "8 Gana Street, Maitama, Abuja", occupation: "Import & Export Merchant",
+        createdAt: iso(240 * DAY), avatar: "CO"
+      },
+      {
+        id: "CUS-1003", firstName: "Musa", lastName: "Ibrahim", name: "Musa Ibrahim",
+        email: "musa.ibrahim@example.com", phone: "+2348091112233",
+        bvn: "22998877665", nin: "45678912301", password: "Customer@2026",
+        type: "Individual", status: "pending", tier: 1, role: "customer",
+        kyc: { bvn: false, nin: false, phone: true, id: false }, activationPaid: false,
+        address: "44 Ahmadu Bello Way, Kaduna", occupation: "Agro Trader",
+        createdAt: iso(6 * DAY), avatar: "MI"
+      },
+      {
+        id: "CUS-1004", firstName: "Grace", lastName: "Adeyemi", name: "Grace Adeyemi",
+        email: "grace.adeyemi@example.com", phone: "+2347012223344",
+        bvn: "22765432109", nin: "32109876541", password: "Customer@2026",
+        type: "Individual", status: "active", tier: 2, role: "customer",
+        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+        address: "27 Oba Akran Avenue, Ikeja, Lagos", occupation: "Pharmacist",
+        createdAt: iso(180 * DAY), avatar: "GA"
+      },
+      {
+        id: "CUS-1005", firstName: "Global", lastName: "Pilgrim Trading Ltd", name: "Global Pilgrim Trading Ltd",
+        email: "treasury@pilgrimtrading.example", phone: "+2347009990011",
+        bvn: "22001122334", nin: "55667788990", password: "Corporate@2026",
+        type: "Corporate", status: "active", tier: 3, role: "customer",
+        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+        address: "Plot 5, Marina, Lagos Island, Lagos", occupation: "Commodity Trading",
+        createdAt: iso(500 * DAY), avatar: "GP"
+      },
+      {
+        id: "CUS-1006", firstName: "Demo", lastName: "Customer", name: "Demo Customer",
+        email: "customer@pilgrim.bank", phone: "+2348000000001",
+        bvn: "22334455667", nin: "66778899001", password: "Pilgrim@2026",
+        type: "Individual", status: "active", tier: 3, role: "customer",
+        kyc: { bvn: true, nin: true, phone: true, id: true }, activationPaid: true,
+        address: "1 Pilgrim Plaza, Lekki, Lagos", occupation: "Investor",
+        createdAt: iso(120 * DAY), avatar: "DC"
+      }
+    ];
+
+    const accounts = [];
+    let n = 1000000001;
+    const mkAcc = (cid, cur, type, balance, status) => {
+      const a = {
+        id: "ACC-" + n, number: acctNumber(n), customerId: cid, currency: cur, type: type || "Current",
+        balance: balance || 0, status: status || "active", limit: cur === "NGN" ? 5000000 : 50000,
+        openedAt: iso(200 * DAY), branch: "Lagos HQ"
+      };
+      n++;
+      accounts.push(a);
+      return a;
+---
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Auth                                                               */
+  /* ------------------------------------------------------------------ */
+  GP.session = null;
+
+  GP.login = function (role, user, pass) {
+    user = String(user || "").trim().toLowerCase();
+    pass = String(pass || "");
+    if (role === "admin") {
+      const a = state.admin;
+      const okUser = user === a.username.toLowerCase() || user === a.email.toLowerCase();
+      if (!okUser || pass !== a.password) throw new Error("Invalid administrator credentials.");
+      GP.session = { role: "admin", id: a.id, name: a.name, alias: a.alias, at: GP.now() };
+      a.lastLogin = GP.now();
+      state.sessions.unshift({ id: GP.uid("SES"), user: a.id, device: navigator.userAgent.includes("Mobile") ? "Mobile Browser" : "Desktop Browser", ip: "102.89.44.12", location: "Lagos, NG", at: GP.now(), current: true });
+      state.sessions.forEach((s, i) => { if (i > 0) s.current = false; });
+      GP.audit(a.id, "LOGIN", "Administrator signed in");
+    } else {
+      const c = state.customers.find(x =>
+        x.email.toLowerCase() === user ||
+        (GP.primaryAccount(x.id) && GP.primaryAccount(x.id).number === user) ||
+        x.id.toLowerCase() === user
+      );
+      if (!c || c.password !== pass) throw new Error("Invalid customer credentials.");
+      if (c.status === "frozen") throw new Error("This account is frozen. Contact the bank.");
+      GP.session = { role: "customer", id: c.id, name: c.name, alias: c.alias, at: GP.now() };
+      GP.audit(c.id, "LOGIN", "Customer signed in");
+    }
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(GP.session)); } catch (e) {}

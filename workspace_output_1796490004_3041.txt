@@ -1,0 +1,3 @@
+324:<script src="cloud.js" defer></script>
+325:<script src="platform.js" defer></script>
+326:<script src="robot.js" defer></script>

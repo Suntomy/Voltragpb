@@ -1,0 +1,5 @@
+72:      '<button class="tab' + (i.id === active ? " active" : "") + '" data-act="' + (i.act || "tab") + '" data-tab="' + i.id + '">' + GP.esc(i.label) + "</button>"
+422:    const t = e.target.closest("[data-act]");
+429:    const f = e.target.closest("[data-form]");
+---
+13:  const U = GP.ui = {};

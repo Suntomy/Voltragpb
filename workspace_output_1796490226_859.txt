@@ -1,0 +1,1 @@
+Title: ERR:GPRails.injectNav is not a function

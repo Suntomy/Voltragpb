@@ -1,0 +1,19 @@
+496:  GP.save = function (immediate) {
+497-    if (!state) return;
+498-    const write = () => {
+499-      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+500-      catch (e) { console.warn("State save failed", e); }
+501-    };
+502-    if (immediate) { clearTimeout(saveTimer); write(); return; }
+503-    clearTimeout(saveTimer);
+504-    saveTimer = setTimeout(write, 180);
+--
+513:  GP.state = () => state;
+514-
+515-  /* ------------------------------------------------------------------ */
+516-  /* Lookups                                                            */
+517-  /* ------------------------------------------------------------------ */
+518-  GP.customer = id => state.customers.find(c => c.id === id);
+519-  GP.account = id => state.accounts.find(a => a.id === id);
+520-  GP.accountsOf = cid => state.accounts.filter(a => a.customerId === cid);
+521-  GP.accountByNumber = num => state.accounts.find(a => a.number === String(num).trim());

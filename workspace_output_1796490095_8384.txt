@@ -1,0 +1,147 @@
+  GP.pages.cards = function () {
+    const st = S();
+    const cards = GP.session.role === "admin" ? st.cards : st.cards.filter(c => c.customerId === GP.session.id);
+    const grid = cards.length ? '<div class="grid3">' + cards.map(c => {
+      const cust = GP.customer(c.customerId);
+      return '<div><div class="vcard"><div class="vcard-top"><div class="vcard-chip"></div>' +
+        '<div class="vcard-brand">' + esc(c.brand) + "</div></div>" +
+        '<div class="vcard-num">' + esc(c.number) + "</div>" +
+        '<div class="vcard-meta"><div>Card holder<b>' + esc(cust ? cust.name : "—") + "</b></div>" +
+        "<div>Expires<b>" + esc(c.expiry) + "</b></div>" +
+        "<div>CVV<b>" + esc(c.cvv) + "</b></div></div></div>" +
+        '<div class="flex between mt8" style="align-items:center">' +
+        '<span class="tiny mono muted">BIN ' + esc(c.bin) + " · " + esc(c.serial) + "</span>" + U.badge(c.status) + "</div>" +
+        '<div class="flex gap6 mt8">' +
+        '<button class="btn btn-ghost btn-xs" data-act="cardReveal" data-id="' + c.id + '">Details</button>' +
+        '<button class="btn ' + (c.status === "active" ? "btn-danger" : "btn-emerald") + ' btn-xs" data-act="cardFreeze" data-id="' + c.id + '">' +
+        (c.status === "active" ? "Freeze" : "Unfreeze") + "</button></div></div>";
+    }).join("") + "</div>" : U.empty("No cards issued.");
+
+    return U.head("Card Management", "Virtual Visa, Mastercard and Verve cards with BIN, serial and network identifiers.",
+      '<button class="btn btn-gold btn-sm" data-act="cardNew">+ Issue virtual card</button>') +
+      '<div class="kpi-grid">' +
+      U.kpi("Cards issued", String(cards.length), "Virtual debit", "emerald") +
+      U.kpi("Active cards", String(cards.filter(c => c.status === "active").length), "Ready to transact", "gold") +
+      U.kpi("Brands", "3", "Visa · Mastercard · Verve", "emerald") +
+      U.kpi("Networks", "SAT · 6G · 5G", "Serial encoded", "gold") +
+      "</div>" +
+      card("Issued Cards", "Tap details to view BIN, serial and limits", grid) +
+      '<div class="dash-grid" style="margin-top:16px">' +
+      card("Issuance Parameters", "Scheme configuration",
+        '<div class="mini-list">' +
+        [["Visa BIN", "453911"], ["Mastercard BIN", "541277"], ["Verve BIN", "506199"],
+          ["Serial range", "2G-001 → 6G-001"], ["Card type", "Virtual debit"],
+          ["3-D Secure", "Enabled"], ["PayPal", "Linked"], ["Google Pay", "Tokenised"],
+          ["Western Union", "Receive enabled"]]
+          .map(r => '<div class="mini-row"><span class="lbl">' + r[0] + '</span><span class="val">' + r[1] + "</span></div>").join("") + "</div>") +
+      card("Card Controls", "Per-card risk settings",
+        U.stat("Daily ATM limit", M(150000, "NGN")) +
+        U.stat("Daily POS limit", M(500000, "NGN")) +
+        U.stat("International use", "Enabled on request", "green") +
+        U.stat("Contactless", "Enabled") +
+        U.stat("Online payments", "3-D Secure required") +
+        '<div class="notice" style="margin-top:12px">Freezing a card blocks all authorisations instantly while preserving the underlying account balance.</div>') +
+      "</div>";
+  };
+
+  GP.actions.cardNew = function () {
+    const st = S();
+    const customers = st.customers.filter(c => c.status === "active");
+    const d = GP.dialog({
+      title: "Issue virtual card",
+      sub: "Visa, Mastercard or Verve · instantly provisioned",
+      body: '<form data-form="cardNew">' +
+        U.field("Customer", U.select("cnCust", customers.map(c => ({ value: c.id, label: c.name })))) +
+        U.field("Brand", U.select("cnBrand", ["Visa", "Mastercard", "Verve"])) +
+        U.field("Currency", U.select("cnCur", Object.keys(GP.CUR))) +
+        U.field("Serial network", U.select("cnSerial", ["2G-001", "3G-001", "4G-001", "5G-001", "6G-001"])) +
+        '<div class="flex gap10 mt16" style="justify-content:flex-end">' +
+====
+        ["Spot", "/api/spot/orders · /open · /history"],
+        ["Futures", "/api/futures/contracts · /orders · /positions · /leverage · /margin · /liquidation"],
+        ["Margin", "/api/margin/borrow · /repay"],
+        ["Wallet", "/api/wallet/balance · /deposit · /withdraw · /transfer · /history"],
+        ["Copy trading", "/api/copy-trading/traders · /subscribe"],
+        ["Bots", "/api/bots · /start · /stop · /history"],
+        ["P2P", "/api/p2p/advertisements · /orders · /disputes"],
+        ["Admin", "/api/admin/dashboard · /users · /transactions · /markets · /settings · /audit"],
+        ["Cloud", "/api/projects · /uploads · /builds · /deployments · /robots · /downloads"]
+      ]) + "</div>";
+  };
+
+  /* ---- PAYMENTS: USSD / ATM / RECHARGE ---- */
+  GP.pages.payments = function () {
+    var st = S();
+    if (!st.ussd) st.ussd = [];
+    if (!st.atm) st.atm = [];
+    if (!st.recharge) st.recharge = [];
+
+    return U.head("USSD · ATM · Recharge",
+      "Alternative payment rails — USSD session banking, ATM cash-out and airtime / data recharge, all posting to the same ledger.") +
+      '<div class="grid3">' +
+      '<div class="card"><div class="card-head"><div><div class="card-title">USSD banking</div><div class="card-sub">*999# session engine</div></div></div>' +
+      '<form data-form="ussdSend">' +
+      U.field("Session code", '<input class="input" id="usCode" value="*999#" readonly>') +
+      U.field("Customer account", '<input class="input" id="usAcct" placeholder="10-digit NUBAN" required>') +
+      U.field("Amount (NGN)", '<input class="input" id="usAmt" type="number" min="100" step="100" required>') +
+      '<button class="btn btn-gold btn-block" type="submit">Open USSD session</button></form>' +
+      U.table([{ label: "Code" }, { label: "Account" }, { label: "Amount" }, { label: "Status" }],
+        st.ussd.slice(0, 6).map(function (x) { return [x.code, x.account, GP.money(x.amount, "NGN"), U.badge(x.status)]; }), "No USSD sessions.") +
+      "</div>" +
+      '<div class="card"><div class="card-head"><div><div class="card-title">ATM cash-out</div><div class="card-sub">Card + PIN authorisation</div></div></div>' +
+      '<form data-form="atmWithdraw">' +
+      U.field("Card number", '<input class="input" id="atCard" placeholder="4539 11•• •••• 0001" required>') +
+      U.field("Amount (NGN)", '<input class="input" id="atAmt" type="number" min="1000" step="500" required>') +
+      U.field("Terminal", U.select("atTerm", [{ v: "Lagos HQ", l: "Lagos HQ — GPB-ATM-001" }, { v: "Abuja", l: "Abuja — GPB-ATM-002" }, { v: "London", l: "London — GPB-ATM-003" }], "Lagos HQ")) +
+      '<button class="btn btn-gold btn-block" type="submit">Authorise cash-out</button></form>' +
+      U.table([{ label: "Card" }, { label: "Terminal" }, { label: "Amount" }, { label: "Status" }],
+        st.atm.slice(0, 6).map(function (x) { return [x.card, x.terminal, GP.money(x.amount, "NGN"), U.badge(x.status)]; }), "No ATM activity.") +
+      "</div>" +
+      '<div class="card"><div class="card-head"><div><div class="card-title">Recharge</div><div class="card-sub">Airtime &amp; data</div></div></div>' +
+      '<form data-form="recharge">' +
+      U.field("Network", U.select("rcNet", [{ v: "MTN", l: "MTN" }, { v: "Airtel", l: "Airtel" }, { v: "Glo", l: "Glo" }, { v: "9mobile", l: "9mobile" }], "MTN")) +
+      U.field("Phone", '<input class="input" id="rcPhone" placeholder="+234 800 000 0000" required>') +
+      U.field("Amount (NGN)", '<input class="input" id="rcAmt" type="number" min="50" step="50" required>') +
+      '<button class="btn btn-gold btn-block" type="submit">Recharge now</button></form>' +
+      U.table([{ label: "Network" }, { label: "Phone" }, { label: "Amount" }, { label: "Status" }],
+        st.recharge.slice(0, 6).map(function (x) { return [x.network, x.phone, GP.money(x.amount, "NGN"), U.badge(x.status)]; }), "No recharges.") +
+      "</div></div>";
+  };
+
+====
+    if (r) { r.status = "online"; r.deployedAt = GP.now(); }
+    GP.save(); GP.toast("Artifact deployed to MQTT robot fleet.", "ok"); GP.render();
+  };
+
+  GP.actions["form:ussdSend"] = function (f) {
+    var st = S();
+    var acct = f.querySelector("#usAcct").value.trim();
+    var amt = Number(f.querySelector("#usAmt").value);
+    if (!/^\d{10}$/.test(acct)) throw new Error("Account number must be 10 digits.");
+    if (!(amt >= 100)) throw new Error("Minimum USSD amount is ₦100.");
+    st.ussd.unshift({ code: "*999#", account: acct, amount: amt, status: "successful", at: GP.now() });
+    GP.recordTx({ type: "ussd", direction: "debit", amount: amt, currency: "NGN", channel: "USSD", beneficiary: acct, narration: "USSD session transfer" });
+    GP.save(); GP.toast("USSD session completed.", "ok"); GP.render();
+  };
+  GP.actions["form:atmWithdraw"] = function (f) {
+    var st = S();
+    var card = f.querySelector("#atCard").value.trim();
+    var amt = Number(f.querySelector("#atAmt").value);
+    var term = f.querySelector("#atTerm").value;
+    if (!(amt >= 1000)) throw new Error("Minimum ATM withdrawal is ₦1,000.");
+    st.atm.unshift({ card: card.slice(-4).padStart(4, "•"), terminal: term, amount: amt, status: "successful", at: GP.now() });
+    GP.recordTx({ type: "atm", direction: "debit", amount: amt, currency: "NGN", channel: "ATM", beneficiary: term, narration: "ATM cash-out" });
+    GP.save(); GP.toast("ATM cash-out authorised.", "ok"); GP.render();
+  };
+  GP.actions["form:recharge"] = function (f) {
+    var st = S();
+    var net = f.querySelector("#rcNet").value;
+    var phone = f.querySelector("#rcPhone").value.trim();
+    var amt = Number(f.querySelector("#rcAmt").value);
+    if (!(amt >= 50)) throw new Error("Minimum recharge is ₦50.");
+    st.recharge.unshift({ network: net, phone: phone, amount: amt, status: "successful", at: GP.now() });
+    GP.recordTx({ type: "recharge", direction: "debit", amount: amt, currency: "NGN", channel: net, beneficiary: phone, narration: net + " recharge" });
+    GP.save(); GP.toast(net + " recharge of " + GP.money(amt, "NGN") + " successful.", "ok"); GP.render();
+  };
+
+  /* ==========================================================================

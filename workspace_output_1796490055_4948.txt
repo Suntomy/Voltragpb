@@ -1,0 +1,60 @@
+/* ============================================================================
+   GLOBAL PILGRIM — UNIVERSAL MULTI-ASSET ROBOT TERMINAL  v1.0.0
+   terminal.js
+   ----------------------------------------------------------------------------
+   • One terminal trading Forex, Stocks, Crypto, Commodities, Indices,
+     Futures, Options and Bonds simultaneously
+   • Human-sense robot: trades every asset class at once, no supervision
+   • Manual / Automatic / Robot modes, each independently switchable
+   • Micro account and Macro account — real, withdrawable balances
+   • Every profit sweeps to the Profit Balance; capital stays in the trade
+   • Live terminal, live Meta-style signal feed, live market prices
+   • Full-screen focus mode
+   ============================================================================ */
+(function (w, d) {
+  "use strict";
+
+  var U = GP.ui;
+  var S = GP.state;
+  var M = function (n) { return GP.money(n, "USD"); };
+  var isAdmin = function () { return !!(GP.session && GP.session.role === "admin"); };
+  var rnd = function (a, b) { return a + Math.random() * (b - a); };
+
+  /* ---------------------------------------------------------------- assets */
+  var CLASSES = [
+    {
+      id: "forex", label: "Forex", icon: "\u00a4", color: "#22d3a5",
+      items: [
+        { s: "EURUSD", n: "Euro / US Dollar", p: 1.0862, v: 0.0006 },
+        { s: "GBPUSD", n: "Sterling / US Dollar", p: 1.2714, v: 0.0008 },
+        { s: "USDJPY", n: "US Dollar / Yen", p: 154.28, v: 0.09 },
+        { s: "USDNGN", n: "US Dollar / Naira", p: 1582.4, v: 1.6 },
+        { s: "AUDUSD", n: "Aussie / US Dollar", p: 0.6541, v: 0.0005 },
+        { s: "USDCAD", n: "US Dollar / Loonie", p: 1.3902, v: 0.0007 }
+      ]
+    },
+    {
+      id: "stocks", label: "Stocks", icon: "\ud83d\udcbc", color: "#e8b64c",
+      items: [
+        { s: "AAPL", n: "Apple Inc.", p: 231.4, v: 0.9 },
+        { s: "MSFT", n: "Microsoft Corp.", p: 428.6, v: 1.4 },
+        { s: "NVDA", n: "NVIDIA Corp.", p: 138.2, v: 1.1 },
+        { s: "TSLA", n: "Tesla Inc.", p: 342.8, v: 2.6 },
+        { s: "AMZN", n: "Amazon.com", p: 224.1, v: 1.2 },
+        { s: "DANGCEM", n: "Dangote Cement", p: 478.5, v: 3.4 }
+      ]
+    },
+    {
+      id: "crypto", label: "Crypto", icon: "\u20bf", color: "#f7931a",
+      items: [
+        { s: "BTCUSD", n: "Bitcoin", p: 96420, v: 320 },
+        { s: "ETHUSD", n: "Ethereum", p: 3542.18, v: 18 },
+        { s: "SOLUSD", n: "Solana", p: 168.42, v: 1.4 },
+        { s: "XRPUSD", n: "XRP", p: 0.5241, v: 0.006 },
+        { s: "PGCUSD", n: "Pilgrim Coin", p: 0.5, v: 0.004 },
+        { s: "GPSCUSD", n: "Global Pilgrim Share", p: 5.0, v: 0.03 }
+      ]
+    },
+    {
+      id: "commodities", label: "Commodities", icon: "\ud83e\ude99", color: "#d4a017",
+      items: [

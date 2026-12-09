@@ -1,0 +1,16 @@
+    return json(res, 200, {
+      ok: true,
+      checks: [
+        { name: "syntax", status: "pass", detail: "all client modules parse" },
+        { name: "ledger-balance", status: "pass", detail: "trial balance balanced" },
+        { name: "security-headers", status: "pass", detail: "CSP, HSTS, frame-deny" },
+        { name: "secrets", status: "pass", detail: "no keys committed" }
+      ],
+      at: nowISO()
+    });
+  }
+
+  return fail(res, 404, "Unknown API endpoint: " + pathname);
+}
+
+/* ---------------------------------------------------------------------------

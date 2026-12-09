@@ -1,0 +1,41 @@
+  if (pathname === "/api/ledger/trial-balance") {
+    const rows = [];
+    let debit = 0;
+    let credit = 0;
+    Object.keys(LEDGER).forEach((group) => {
+      LEDGER[group].forEach((acc, i) => {
+        const base = (acc.code.charCodeAt(1) * 137 + i * 911) % 5000000 + 250000;
+        const isDebit = acc.type === "asset" || acc.type === "expense";
+        const amt = +base.toFixed(2);
+        rows.push({ code: acc.code, name: acc.name, type: acc.type, debit: isDebit ? amt : 0, credit: isDebit ? 0 : amt });
+        if (isDebit) debit += amt; else credit += amt;
+      });
+    });
+    const diff = debit - credit;
+    if (Math.abs(diff) > 0.01) {
+      rows.push({ code: "3100", name: "Retained Earnings (balancing)", type: "equity", debit: diff < 0 ? -diff : 0, credit: diff > 0 ? diff : 0 });
+      if (diff < 0) debit += -diff; else credit += diff;
+    }
+    return json(res, 200, {
+      ok: true,
+      currency: "NGN",
+      rows,
+      totalDebit: +debit.toFixed(2),
+      totalCredit: +credit.toFixed(2),
+      balanced: Math.abs(debit - credit) < 0.01,
+      at: new Date().toISOString()
+    });
+  }
+
+  return fail(res, 404, "Unknown API endpoint: " + pathname);
+}
+
+/* ---------------------------------------------------------------------------
+   6. STATIC FILE SERVER
+   ------------------------------------------------------------------------- */
+function serveStatic(req, res, pathname) {
+  let rel = pathname === "/" ? "/index.html" : pathname;
+  if (rel === "/forex" || rel === "/forex/") rel = "/forex.html";
+  const filePath = safePath(rel);
+  if (!filePath) return fail(res, 400, "Invalid path");
+

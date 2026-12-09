@@ -1,0 +1,71 @@
+      var px = u.prices[i.s];
+      var chg = ((px - i.p) / i.p) * 100;
+      return [
+        '<span class="mono">' + i.s + "</span>",
+        '<span style="font-size:11px;color:var(--muted)">' + GP.esc(i.n) + "</span>",
+        '<span class="mono">' + px + "</span>",
+        '<span class="' + (chg >= 0 ? "up" : "down") + '">' + (chg >= 0 ? "+" : "") + chg.toFixed(2) + "%</span>",
+        '<button class="btn btn-ghost btn-sm" data-act="utQuick" data-sym="' + i.s + '" data-side="buy">Buy</button>' +
+        '<button class="btn btn-ghost btn-sm" data-act="utQuick" data-sym="' + i.s + '" data-side="sell">Sell</button>'
+      ];
+    });
+
+    var posRows = open.slice(0, 40).map(function (p) {
+      return [
+        '<span class="mono">' + p.symbol + "</span>",
+        '<span class="badge ' + (p.side === "buy" ? "green" : "red") + '">' + p.side + "</span>",
+        p.clsLabel,
+        String(p.qty),
+        '<span class="mono">' + p.entry + "</span>",
+        '<span class="mono">' + p.price + "</span>",
+        '<span class="' + ((p.pnl || 0) >= 0 ? "up" : "down") + '">' + M(p.pnl || 0) + "</span>",
+        '<span class="up">' + M(p.swept || 0) + "</span>",
+        p.account,
+        '<button class="btn btn-ghost btn-sm" data-act="utClose" data-id="' + p.id + '">Close</button>'
+      ];
+    });
+
+    var sigRows = u.signals.slice(0, 25).map(function (s) {
+      return [
+        '<span class="mono" style="font-size:10.5px">' + new Date(s.at).toLocaleTimeString() + "</span>",
+        '<span class="mono">' + s.symbol + "</span>",
+        '<span class="badge ' + (s.side === "buy" ? "green" : "red") + '">' + s.side + "</span>",
+        s.cls,
+        '<span class="mono">' + s.price + "</span>",
+        s.confidence + "%",
+        s.latency + "ms",
+        '<span class="badge gold">' + s.source + "</span>"
+      ];
+    });
+
+    var instOptions = ALL.map(function (i) { return { v: i.s, l: i.s + " \u2014 " + i.n }; });
+
+    return '<div id="utWrap" class="ut-wrap">' +
+      U.head("Universal Multi-Asset Robot Terminal",
+        "One terminal. Eight asset classes. Forex, stocks, crypto, commodities, indices, futures, options and bonds traded simultaneously by the human-sense robot \u2014 every profit sweeps straight to the Profit Balance.",
+        '<button class="btn btn-ghost btn-sm" data-act="utFull">\u26f6 Full screen</button>' +
+        '<button class="btn ' + (u.robot ? "btn-gold" : "btn-ghost") + ' btn-sm" data-act="utToggle" data-what="robot">Robot ' + (u.robot ? "ON" : "OFF") + "</button>" +
+        '<button class="btn ' + (u.auto ? "btn-gold" : "btn-ghost") + ' btn-sm" data-act="utToggle" data-what="auto">Auto ' + (u.auto ? "ON" : "OFF") + "</button>" +
+        '<button class="btn ' + (u.manual ? "btn-gold" : "btn-ghost") + ' btn-sm" data-act="utToggle" data-what="manual">Manual ' + (u.manual ? "ON" : "OFF") + "</button>" +
+        '<button class="btn btn-ghost btn-sm" data-act="utTick">\u21bb Tick market</button>') +
+
+      '<div class="kpi-grid">' +
+      U.kpi("Micro account", M(u.accounts.micro.balance), "Leverage 1:" + u.accounts.micro.leverage, "emerald") +
+      U.kpi("Macro account", M(u.accounts.macro.balance), "Leverage 1:" + u.accounts.macro.leverage, "gold") +
+      U.kpi("Profit balance", M(t.profitBalance || 0), "Swept from every trade \u00b7 never re-traded", "emerald") +
+      U.kpi("Open positions", String(open.length), "Floating " + M(floatPnl), floatPnl >= 0 ? "emerald" : "red") +
+      "</div>" +
+
+      '<div class="ut-strip">' + classStrip + "</div>" +
+
+      '<div class="ut-grid">' +
+
+        '<div class="card ut-left"><div class="card-head"><div><div class="card-title">Market watch</div>' +
+        '<div class="card-sub">' + ALL.length + " instruments \u00b7 live prices</div></div>" +
+        '<span class="badge green">LIVE</span></div>' +
+        '<div class="ut-scroll">' + U.table(
+          [{ label: "Symbol" }, { label: "Name" }, { label: "Price", align: "right" }, { label: "Chg", align: "right" }, { label: "" }, { label: "" }],
+          watchRows) + "</div></div>" +
+
+        '<div class="ut-centre">' +
+        '<div class="card"><div class="card-head"><div><div class="card-title" id="utChartTitle">PGCUSD \u00b7 Pilgrim Coin</div>' +

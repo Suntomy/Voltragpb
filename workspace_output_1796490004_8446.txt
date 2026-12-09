@@ -1,0 +1,14 @@
+SYNC OK
+TERM OK
+-rw-r--r-- 1 root root 73291 Dec  4 11:11 app.js
+-rw-r--r-- 1 root root  7636 Dec  4 13:24 cloud.js
+-rw-r--r-- 1 root root 21460 Dec  4 11:08 engine.js
+-rw-r--r-- 1 root root 26066 Dec  4 11:14 forex.js
+-rw-r--r-- 1 root root 76804 Dec  4 11:09 pages_admin.js
+-rw-r--r-- 1 root root 45065 Dec  4 11:11 pages_customer.js
+-rw-r--r-- 1 root root 59748 Dec  4 11:10 pages_finance.js
+-rw-r--r-- 1 root root 52119 Dec  5 16:58 platform.js
+-rw-r--r-- 1 root root 14270 Dec  4 11:07 robot.js
+-rw-r--r-- 1 root root 45657 Dec  4 13:31 server.js
+-rw-r--r-- 1 root root 10487 Dec  5 16:59 sync.js
+-rw-r--r-- 1 root root 30824 Dec  5 16:59 terminal.js

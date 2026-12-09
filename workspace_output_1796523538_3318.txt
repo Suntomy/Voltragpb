@@ -1,0 +1,84 @@
+total 3932
+drwxr-xr-x  9 user user   4096 Dec  5 17:07 .
+drwxr-xr-x 20 root root   4096 Nov 20 19:51 ..
+drwxr-xr-x  4 user user   4096 Nov 20 03:29 .agent_hooks
+drwxr-xr-x 11 root root   4096 Dec  6 02:12 .browser_data
+-rw-r--r--  1 root root   1345 Dec  5 17:06 .env.example
+drwxr-xr-x  3 root root   4096 Nov 20 19:49 .psiphon_data
+drwxr-xr-x  2 root root   4096 Dec  5 17:07 .screenshots
+-rw-r--r--  1 root root 383238 Dec  4 11:02 .trashed-1798966341-Screenshot_2026-12-04-09-51-43-536_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 293498 Dec  4 11:01 .trashed-1798973578-Screenshot_2026-12-04-11-01-53-473_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 486601 Dec  4 11:01 .trashed-1798973594-Screenshot_2026-12-04-11-00-35-543_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 300626 Dec  4 11:01 .trashed-1798973613-Screenshot_2026-12-04-11-00-22-907_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 274040 Dec  4 11:01 .trashed-1798973633-Screenshot_2026-12-04-10-59-29-428_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 389220 Dec  4 11:01 .trashed-1798973648-Screenshot_2026-12-04-10-59-14-039_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 420232 Dec  4 11:01 .trashed-1798973668-Screenshot_2026-12-04-10-58-59-462_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 337358 Dec  4 11:01 .trashed-1798973682-Screenshot_2026-12-04-10-58-43-259_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root 345517 Dec  4 11:01 .trashed-1798973696-Screenshot_2026-12-04-10-58-31-533_com.openai.chatgpt.jpg
+-rw-r--r--  1 root root   3274 Dec  5 17:06 WEBHOOKS.md
+-rw-r--r--  1 root root  73291 Dec  4 11:11 app.js
+-rw-r--r--  1 root root   7636 Dec  4 13:24 cloud.js
+-rw-r--r--  1 root root  21560 Dec  5 17:05 engine.js
+-rw-r--r--  1 root root  14496 Dec  4 11:13 forex.css
+-rw-r--r--  1 root root  14483 Dec  4 11:13 forex.html
+-rw-r--r--  1 root root  26066 Dec  4 11:14 forex.js
+-rw-r--r--  1 root root  14275 Dec  5 17:06 gateway.js
+-rw-r--r--  1 root root  20475 Dec  5 17:05 index.html
+drwxr-xr-x  2 root root  20480 Dec  6 02:18 outputs
+-rw-r--r--  1 root root  52835 Dec  4 11:03 owner.jpg
+-rw-r--r--  1 root root    679 Dec  5 17:06 package.json
+-rw-r--r--  1 root root  76804 Dec  4 11:09 pages_admin.js
+-rw-r--r--  1 root root  45065 Dec  4 11:11 pages_customer.js
+-rw-r--r--  1 root root  59748 Dec  4 11:10 pages_finance.js
+-rw-r--r--  1 root root  52119 Dec  5 16:58 platform.js
+-rw-r--r--  1 root root  41606 Dec  5 17:05 rails.js
+-rw-r--r--  1 root root  14270 Dec  4 11:07 robot.js
+-rw-r--r--  1 root root  47756 Dec  5 17:05 server.js
+-rw-r--r--  1 root root    689 Dec  4 11:13 server.log
+drwxr-xr-x  2 root root   4096 Dec  5 17:07 site
+-rw-r--r--  1 root root  43034 Dec  5 17:02 styles.css
+drwxr-xr-x  2 root root   4096 Dec  6 02:18 summarized_conversations
+-rw-r--r--  1 root root  10341 Dec  5 17:01 sync.js
+-rw-r--r--  1 root root  30824 Dec  5 16:59 terminal.js
+-rw-r--r--  1 root root   3645 Dec  5 17:07 todo.md
+---
+- [x] Node.js flat-file server + REST API + static hosting
+- [x] Forex terminal (MT4/MT5, CSCS, signals, robot)
+
+## v2 Extensions
+- [x] Pilgrim Coin mining engine — non-stop, folder/wallet model, $100/wallet/cycle, offline catch-up, admin-only
+- [x] Mining balance conversion to crypto (PGC/BTC/ETH/SOL/XRP/USDT) with external/internal wallet
+- [x] Mining cash-out to any bank or Global Pilgrim account
+- [x] Human-sense robot trading v2 — 6s cycle, 0.05 capital, 0.05% profit sweep, never returns to capital, max notional 1e11
+- [x] Profit balance routing to main balance / broker / CSCS
+- [x] Broker & CSCS page
+- [x] Licensing & regulator registration tracker (SEC NG, SEC US, FINRA, ASIC, CySEC, FCA) + SEC NG capital table
+- [x] Cloud & Robotics platform console + verbatim GP_PLATFORM script
+- [x] USSD / ATM / recharge-card rails
+- [x] Global Directory — 38 Nigerian banks, 15 country central-bank wallets, receiver identifiers, NIP JSON, settlement flow
+- [x] Extended Node API (auth, users, markets, spot, futures, margin, wallet, copy, bots, p2p, admin, projects, uploads, builds, robots, deployments, repair)
+
+## Verification
+- [x] node --check on all JS files
+- [x] All 31 SPA pages render without errors
+- [x] Admin login + dashboard chooser verified
+- [x] Customer login + 11-page nav verified
+- [x] Mining accrual test ($900 for 3 wallets × 3 cycles)
+- [x] Profit sweep test ($8,500 swept)
+- [x] Mining convert + withdraw executed
+- [x] API smoke tests (health, markets, mining, admin, repair, register, login, order)
+- [x] Deploy static bundle
+
+## v3 — Multi-Asset Robot, Mining Fix, Traffic, Cards, USSD/ATM, Winnings, Webhooks
+- [x] Universal Multi-Asset Robot Terminal (terminal.js) — 8 asset classes / 43 instruments, micro + macro accounts, profit sweep to profit balance, live chart + signal feed, full screen, robot/auto/manual toggles, withdraw to any balance account
+- [x] Mining bug fixed — 1-second settlement ticker, live countdown, forced settle, full-screen focus, manual/auto/robot modes, move mining balance to admin main balance
+- [x] Traffic & Sync (sync.js) — reconciles all customer accounts every 12s, 0.15% fee per sync credited to admin + revenue, throughput chart, sync log
+- [x] Card Rails (rails.js) — Visa/Mastercard receive from account and send to any bank or Pilgrim account with name enquiry
+- [x] USSD engine *737*34# — PIN auth, balance, transfer, airtime, mini statement, change PIN, ledger posting
+- [x] ATM — card + PIN, denominations, receipt, debits linked account
+- [x] Withdraw Winnings — 7-bank list (058/044/011/033/057/999992/999991), 10-digit NUBAN, auto name verification, min NGN 100, live status
+- [x] Monnify sandbox config + 9 webhook endpoints
+- [x] gateway.js — Express/PostgreSQL webhook gateway, HMAC-SHA512, idempotency, double-entry, Paystack verify-account/withdraw
+- [x] .env.example, package.json, WEBHOOKS.md
+- [x] Runtime verified: 37 pages, 17 customer nav items, mining +$300, card receive/send, USSD transfer, ATM dispense, winnings withdrawal
+- [x] Deployed to sites.super.myninja.ai

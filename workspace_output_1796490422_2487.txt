@@ -1,0 +1,2 @@
+app.js cloud.js engine.js forex.css forex.html forex.js index.html owner.jpg pages_admin.js pages_customer.js pages_finance.js platform.js rails.js robot.js styles.css sync.js terminal.js 
+1

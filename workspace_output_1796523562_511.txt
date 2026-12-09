@@ -1,0 +1,149 @@
+      return a;
+    };
+
+    mkAcc("CUS-0001", "NGN", "Current", 125000000, "active");
+    mkAcc("CUS-0001", "USD", "Domiciliary", 480000, "active");
+    mkAcc("CUS-0001", "GBP", "Domiciliary", 95000, "active");
+    mkAcc("CUS-1001", "NGN", "Current", 2480500, "active");
+    mkAcc("CUS-1001", "USD", "Domiciliary", 8250, "active");
+    mkAcc("CUS-1002", "NGN", "Current", 7120000, "active");
+    mkAcc("CUS-1002", "GBP", "Domiciliary", 3400, "active");
+    mkAcc("CUS-1003", "NGN", "Savings", 0, "pending");
+    mkAcc("CUS-1004", "NGN", "Savings", 950000, "active");
+    mkAcc("CUS-1004", "EUR", "Domiciliary", 1200, "active");
+    mkAcc("CUS-1005", "NGN", "Corporate", 45000000, "active");
+    mkAcc("CUS-1005", "USD", "Corporate", 120000, "active");
+    mkAcc("CUS-1005", "CNY", "Corporate", 300000, "active");
+    mkAcc("CUS-1006", "NGN", "Current", 5250000, "active");
+    mkAcc("CUS-1006", "USD", "Domiciliary", 12500, "active");
+    mkAcc("CUS-1006", "GBP", "Domiciliary", 4200, "active");
+    mkAcc("CUS-1006", "CNY", "Domiciliary", 30000, "active");
+    mkAcc("CUS-1006", "EUR", "Domiciliary", 2800, "active");
+
+    const transactions = [
+      {
+        id: "TX-900001", ref: "GP20261201000101", type: "transfer_external", channel: "NIP",
+        customerId: "CUS-1006", accountId: accounts[13].id, direction: "out",
+        amount: 250000, currency: "NGN", fee: 52.5, status: "successful",
+        fromBank: "Global Pilgrim Bank", fromAccount: accounts[13].number,
+        toBank: "Zenith Bank", toAccount: "2087654321", toName: "Emeka Nwosu",
+        narration: "Personal payment", risk: "low", createdAt: iso(2 * DAY),
+        maker: "CUS-1006", checker: "SYSTEM", sessionId: "NIP-" + Math.random().toString(36).slice(2, 12).toUpperCase()
+      },
+      {
+        id: "TX-900002", ref: "GP20261201000102", type: "deposit", channel: "Branch",
+        customerId: "CUS-1002", accountId: accounts[5].id, direction: "in",
+        amount: 1500000, currency: "NGN", fee: 0, status: "successful",
+        fromBank: "Cash Deposit", fromAccount: "—", toBank: "Global Pilgrim Bank", toAccount: accounts[5].number,
+        toName: "Chiamaka Okafor", narration: "Cash deposit — Lagos HQ", risk: "low",
+        createdAt: iso(1.6 * DAY), maker: "ADM-001", checker: "ADM-001", sessionId: "BR-" + Date.now()
+      },
+      {
+        id: "TX-900003", ref: "GP20261201000103", type: "credit", channel: "Admin",
+        customerId: "CUS-1001", accountId: accounts[3].id, direction: "in",
+        amount: 3200000, currency: "NGN", fee: 0, status: "pending",
+        fromBank: "Global Pilgrim Bank", fromAccount: "999001", toBank: "Global Pilgrim Bank", toAccount: accounts[3].number,
+        toName: "Adewale Johnson", narration: "Salary credit — Q4 bonus", risk: "medium",
+        createdAt: iso(0.4 * DAY), maker: "ADM-001", checker: null, sessionId: "ADM-" + Date.now()
+      },
+      {
+        id: "TX-900004", ref: "GP20261201000104", type: "transfer_internal", channel: "Mobile",
+        customerId: "CUS-1006", accountId: accounts[13].id, direction: "out",
+        amount: 180000, currency: "NGN", fee: 0, status: "successful",
+        fromBank: "Global Pilgrim Bank", fromAccount: accounts[13].number,
+        toBank: "Global Pilgrim Bank", toAccount: accounts[3].number, toName: "Adewale Johnson",
+        narration: "Contract settlement", risk: "low", createdAt: iso(0.9 * DAY),
+        maker: "CUS-1006", checker: "SYSTEM", sessionId: "INT-" + Date.now()
+      },
+      {
+        id: "TX-900005", ref: "GP20261201000105", type: "transfer_external", channel: "SWIFT",
+        customerId: "CUS-1005", accountId: accounts[11].id, direction: "out",
+        amount: 42000, currency: "USD", fee: 25, status: "successful",
+        fromBank: "Global Pilgrim Bank", fromAccount: accounts[11].number,
+        toBank: "Standard Chartered", toAccount: "GB29NWBK60161331926819", toName: "Pilgrim Commodities FZE",
+        narration: "International trade settlement", risk: "low", createdAt: iso(3 * DAY),
+        maker: "CUS-1005", checker: "ADM-001", sessionId: "SW-" + Date.now()
+      },
+      {
+        id: "TX-900006", ref: "GP20261201000106", type: "withdrawal", channel: "ATM",
+        customerId: "CUS-1004", accountId: accounts[8].id, direction: "out",
+        amount: 60000, currency: "NGN", fee: 35, status: "successful",
+        fromBank: "Global Pilgrim Bank", fromAccount: accounts[8].number,
+---JOURNAL---
+  GP.accountsOf = cid => state.accounts.filter(a => a.customerId === cid);
+  GP.accountByNumber = num => state.accounts.find(a => a.number === String(num).trim());
+  GP.tx = id => state.transactions.find(t => t.id === id || t.ref === id);
+  GP.primaryAccount = cid => GP.accountsOf(cid).find(a => a.currency === "NGN") || GP.accountsOf(cid)[0];
+
+  GP.currencyTotals = function () {
+    const out = {};
+    Object.keys(CUR).forEach(c => { out[c] = 0; });
+    state.accounts.forEach(a => { if (a.status !== "closed") out[a.currency] = (out[a.currency] || 0) + Number(a.balance || 0); });
+    return out;
+  };
+
+  GP.totalDepositsNGN = function () {
+    const rates = { NGN: 1, USD: 1540, GBP: 1950, CNY: 212, EUR: 1670 };
+    return state.accounts.reduce((s, a) => s + Number(a.balance || 0) * (rates[a.currency] || 1), 0);
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Double-entry ledger engine                                         */
+  /* ------------------------------------------------------------------ */
+  GP.postJournal = function (opts) {
+    const lines = opts.lines || [];
+    if (!lines.length) throw new Error("Journal must contain at least one line.");
+    const currencies = new Set(lines.map(l => l.currency));
+    if (currencies.size !== 1) throw new Error("Journal lines must use a single currency.");
+    const debit = lines.reduce((s, l) => s + Number(l.debit || 0), 0);
+    const credit = lines.reduce((s, l) => s + Number(l.credit || 0), 0);
+    if (Math.abs(debit - credit) > 0.005) throw new Error("Unbalanced journal: debits " + debit + " ≠ credits " + credit);
+
+    const entry = {
+      id: GP.uid("JE"),
+      date: opts.date || GP.now(),
+      narration: opts.narration || "Journal entry",
+      ref: opts.ref || GP.ref(),
+      lines: lines.map(l => ({
+        code: l.code, name: l.name || (COA[l.code] && COA[l.code].name) || l.code,
+        type: l.type || (COA[l.code] && COA[l.code].type) || "asset",
+        debit: Number(l.debit || 0), credit: Number(l.credit || 0), currency: l.currency
+      })),
+      postedBy: opts.postedBy || "SYSTEM",
+      approvedBy: opts.approvedBy || null,
+      status: "posted"
+    };
+    state.journals.unshift(entry);
+    GP.audit(opts.postedBy || "SYSTEM", "JOURNAL_POSTED", entry.ref + " · " + entry.narration + " · " + GP.money(debit, lines[0].currency));
+    GP.save();
+    return entry;
+  };
+
+  GP.audit = function (actor, action, detail) {
+    state.audit.unshift({ id: GP.uid("AUD"), actor, action, detail, at: GP.now(), ip: "102.89.44.12" });
+    if (state.audit.length > 400) state.audit.length = 400;
+  };
+
+  GP.notify = function (title, detail) {
+    state.notifications.unshift({ id: GP.uid("NTF"), title, detail, at: GP.now(), read: false });
+    if (state.notifications.length > 60) state.notifications.length = 60;
+  };
+
+  GP.trialBalance = function (currency) {
+    const map = {};
+    state.journals.forEach(j => {
+      j.lines.forEach(l => {
+        if (currency && l.currency !== currency) return;
+        const key = l.code;
+        if (!map[key]) map[key] = { code: l.code, name: l.name, type: l.type, debit: 0, credit: 0, currency: l.currency };
+        map[key].debit += Number(l.debit || 0);
+        map[key].credit += Number(l.credit || 0);
+      });
+    });
+    const rows = Object.values(map).sort((a, b) => a.code.localeCompare(b.code));
+    return {
+      rows,
+      totalDebit: rows.reduce((s, r) => s + r.debit, 0),
+      totalCredit: rows.reduce((s, r) => s + r.credit, 0)
+    };
+  };

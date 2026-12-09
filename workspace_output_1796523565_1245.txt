@@ -1,0 +1,40 @@
+430:    const institutions = [
+431-      { id: "INS-001", name: "Global Pilgrim Bank Plc", code: "999001", type: "Commercial Bank", status: "licensed", capital: 200000000000, liquidity: 68.4, branches: 6 },
+432-      { id: "INS-002", name: "Zenith Bank Plc", code: "057", type: "Commercial Bank", status: "licensed", capital: 289000000000, liquidity: 71.2, branches: 420 },
+433-      { id: "INS-003", name: "Access Bank Plc", code: "044", type: "Commercial Bank", status: "licensed", capital: 251000000000, liquidity: 66.8, branches: 380 },
+434-      { id: "INS-004", name: "Guaranty Trust Bank", code: "058", type: "Commercial Bank", status: "licensed", capital: 242000000000, liquidity: 74.1, branches: 240 },
+435-      { id: "INS-005", name: "Kuda Microfinance Bank", code: "50211", type: "Microfinance Bank", status: "licensed", capital: 12000000000, liquidity: 58.5, branches: 1 }
+436-    ];
+437-
+438-    const branches = [
+439-      { id: "BR-001", name: "Lagos Head Office", city: "Lagos", country: "Nigeria", code: "GP-LAG-001", status: "open" },
+440-      { id: "BR-002", name: "Abuja Corporate Branch", city: "Abuja", country: "Nigeria", code: "GP-ABJ-002", status: "open" },
+441-      { id: "BR-003", name: "Kano Regional Branch", city: "Kano", country: "Nigeria", code: "GP-KAN-003", status: "open" },
+442-      { id: "BR-004", name: "Port Harcourt Branch", city: "Port Harcourt", country: "Nigeria", code: "GP-PHC-004", status: "open" },
+---
+120:  const COA = {
+121-    "1000": { name: "Cash & Settlement Assets", type: "asset" },
+122-    "1010": { name: "Central Bank Settlement Account", type: "asset" },
+123-    "1100": { name: "NIP / Payment Switch Clearing", type: "asset" },
+124-    "1200": { name: "Trading & Market Clearing", type: "asset" },
+125-    "1300": { name: "Loans & Advances", type: "asset" },
+126-    "1500": { name: "Fixed Assets", type: "asset" },
+127-    "2000": { name: "Customer Deposit Liabilities", type: "liability" },
+128-    "2100": { name: "Interbank Payable", type: "liability" },
+129-    "2200": { name: "Customer Trading Profit Payable", type: "liability" },
+130-    "3000": { name: "Share Capital", type: "equity" },
+131-    "3100": { name: "Retained Earnings", type: "equity" },
+132-    "4000": { name: "Fees & Commission Income", type: "income" },
+133-    "4100": { name: "Trading & Market Income", type: "income" },
+134-    "4200": { name: "Interest Income", type: "income" },
+135-    "4300": { name: "Foreign Exchange Gains", type: "income" },
+136-    "5000": { name: "Operating Expenses", type: "expense" },
+137-    "5100": { name: "Staff Costs", type: "expense" },
+138-    "5200": { name: "Infrastructure & Technology", type: "expense" }
+139-  };
+140:  GP.COA = COA;
+141-
+142-  /* ------------------------------------------------------------------ */
+143-  /* Seed                                                               */
+144-  /* ------------------------------------------------------------------ */
+145-  function acctNumber(seed) {

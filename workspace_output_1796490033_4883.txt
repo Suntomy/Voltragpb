@@ -1,0 +1,10 @@
+114:    c.items.forEach(function (i) { i.cls = c.id; i.clsLabel = c.label; ALL.push(i); });
+218:          id: GP.uid("UTP"), symbol: i.s, name: i.n, cls: i.cls, clsLabel: i.clsLabel,
+229:    if (u.positions.length > 500) {
+242:      id: GP.uid("SIG"), symbol: i.s, name: i.n, cls: i.clsLabel,
+262:      id: p.id, symbol: p.symbol, cls: p.clsLabel, side: p.side, qty: p.qty,
+282:      id: GP.uid("UTP"), symbol: symbol, name: i.n, cls: i.cls, clsLabel: i.clsLabel,
+366:        p.clsLabel,
+405:      U.kpi("Open positions", String(open.length), "Floating " + M(floatPnl), floatPnl >= 0 ? "emerald" : "red") +
+408:      '<div class="ut-strip">' + classStrip + "</div>" +
+410:      '<div class="ut-grid">' +

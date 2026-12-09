@@ -1,0 +1,4 @@
+
+Screenshot: /workspace/.screenshots/step_095.png
+Use see-image to view: /workspace/.screenshots/step_095.png
+=== END ===

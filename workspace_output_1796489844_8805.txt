@@ -1,0 +1,40 @@
+279:  GP.profitTransfer = function (dest, amount) {
+280-    var t = ensureTrading();
+281-    amount = Number(amount);
+282-    if (!(amount > 0)) throw new Error("Enter a valid amount.");
+283-    if (amount > t.profitBalance) throw new Error("Amount exceeds profit balance of " + M(t.profitBalance) + ".");
+284-    t.profitBalance -= amount;
+285-    if (dest === "main") {
+286-      t.capitalPool += amount;
+287-      if (S().admin) S().admin.mainBalance = Number(S().admin.mainBalance || 0) + amount;
+288-      GP.toast("Profit transferred to main balance.", "ok");
+289-    } else if (dest === "broker") {
+290-      if (!S().broker) S().broker = { cscs: "4357c933", chn: "c2914421an", cash: 0, holdings: [] };
+291-      S().broker.cash += amount;
+292-      GP.toast("Profit transferred to broker / CSCS cash account.", "ok");
+293-    } else if (dest === "bank") {
+294-      t.capitalPool += amount;
+295-      GP.toast("Profit settled to Global Pilgrim Bank.", "ok");
+296-    }
+297-    GP.audit(GP.session ? GP.session.name : "SYSTEM", "PROFIT_TRANSFER",
+298-      "Profit balance " + M(amount) + " moved to " + dest);
+299-    GP.save();
+300-    GP.render();
+301-  };
+302-
+303-  /* ==========================================================================
+304-     3. PAGES
+305-     ========================================================================== */
+306-
+307-  /* ---- MINING ---- */
+308-  GP.pages.mining = function () {
+309-    if (!isAdmin()) return U.empty("Mining is restricted to the administrator.");
+--
+686:    GP.profitTransfer(f.querySelector("#pmDest").value, f.querySelector("#pmAmount").value);
+687-  };
+688-
+689-  GP.actions.regApply = function (el) {
+690-    var st = S();
+691-    var id = el.dataset.id;
+692-    var r = REGULATORS.find(function (x) { return x.id === id; });
+693-    if (!r) return;

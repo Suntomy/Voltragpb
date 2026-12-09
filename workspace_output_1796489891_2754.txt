@@ -1,0 +1,13 @@
+  GP.actions.mineToggle = function () { GP.miningToggle(); };
+  GP.actions.mineWallet = function () { GP.miningNewWallet(); };
+  GP.actions.mineFolder = function () { GP.miningNewFolder(); };
+  GP.actions.mineRegen = function (el) { GP.miningRegenerate(el.dataset.id); };
+  GP.actions.mineSettle = function () {
+    var n = GP.miningSettle();
+    GP.toast(n > 0 ? "Settled " + M(n) + " into the mining balance." : "No cycle completed yet — next payout within 60 seconds.", n > 0 ? "ok" : "");
+    GP.render();
+  };
+
+  GP.actions["form:mineConvert"] = function (f) {
+    GP.miningConvert(f.querySelector("#mcAsset").value, f.querySelector("#mcAmount").value, f.querySelector("#mcDest").value.trim());
+  };

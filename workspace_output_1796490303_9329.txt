@@ -1,0 +1,13 @@
+  U.select = function (id, options, selected) {
+    return '<select class="input" id="' + id + '">' + options.map(o => {
+      const v = typeof o === "string" ? o : o.value;
+      const l = typeof o === "string" ? o : o.label;
+      return '<option value="' + GP.esc(v) + '"' + (String(v) === String(selected) ? " selected" : "") + ">" + GP.esc(l) + "</option>";
+    }).join("") + "</select>";
+  };
+
+  U.curOptions = () => Object.keys(GP.CUR).map(c => ({ value: c, label: c + " — " + GP.CUR[c].name }));
+
+  U.bankOptions = () => GP.BANKS.map(b => ({ value: b.name, label: b.name + " (" + b.code + ")" }));
+
+  U.flow = function (steps, activeIdx) {

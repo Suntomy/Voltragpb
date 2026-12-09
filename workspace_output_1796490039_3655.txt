@@ -1,0 +1,103 @@
+    GP.save();
+    GP.toast("Position closed \u00b7 realised " + M(r), "ok");
+    GP.render();
+  };
+
+  /* --------------------------------------------------- account withdrawal */
+  GP.utWithdraw = function (account, amount, dest) {
+    var u = GP.ensureUniverse();
+    var acct = u.accounts[account === "MACRO" ? "macro" : "micro"];
+    amount = Number(amount);
+    if (!(amount > 0)) throw new Error("Enter a valid amount.");
+    if (amount > acct.balance) throw new Error("Amount exceeds " + acct.label + " balance of " + M(acct.balance) + ".");
+    acct.balance = +(acct.balance - amount).toFixed(2);
+    acct.equity = acct.balance;
+    var st = S();
+    if (dest === "profit") {
+      var t = st.trading;
+      t.profitBalance = +((t.profitBalance || 0) + amount).toFixed(2);
+    } else if (dest === "broker") {
+      if (!st.broker) st.broker = { cscs: "4357c933", chn: "c2914421an", cash: 0, holdings: [] };
+      st.broker.cash = +((st.broker.cash || 0) + amount).toFixed(2);
+    } else {
+      if (!st.admin) st.admin = { mainBalance: 0 };
+      st.admin.mainBalance = Number(st.admin.mainBalance || 0) + amount;
+    }
+    u.history.unshift({ id: GP.uid("UTW"), symbol: "WITHDRAWAL", cls: "Cash", side: "out", qty: amount, entry: 0, exit: 0, realised: -amount, swept: 0, account: acct.id, reason: "withdraw to " + dest, at: GP.now() });
+    GP.audit(GP.session ? GP.session.name : "SYSTEM", "UT_WITHDRAW",
+      acct.label + " withdrawal of " + M(amount) + " to " + dest + ".");
+    GP.save();
+    GP.toast(M(amount) + " withdrawn from " + acct.label + " to " + dest + ".", "ok");
+    GP.render();
+  };
+
+  /* ------------------------------------------------------------- the page */
+  GP.pages.universe = function () {
+    if (!isAdmin()) return U.empty("The universal terminal is restricted to the administrator.");
+    var u = GP.ensureUniverse();
+    var t = S().trading || { profitBalance: 0 };
+    var open = u.positions.filter(function (p) { return p.status === "open"; });
+    var floatPnl = open.reduce(function (a, p) { return a + (p.pnl || 0); }, 0);
+
+    var classStrip = CLASSES.map(function (c) {
+      var n = open.filter(function (p) { return p.cls === c.id; }).length;
+      return '<button class="ut-class" data-act="utFocus" data-cls="' + c.id + '" style="--c:' + c.color + '">' +
+        '<span class="ut-class-icon">' + c.icon + "</span>" +
+        '<span class="ut-class-body"><b>' + c.label + "</b><i>" + c.items.length + " instruments</i></span>" +
+        '<span class="ut-class-count">' + n + "</span></button>";
+    }).join("");
+
+    var watchRows = ALL.map(function (i) {
+      var px = u.prices[i.s];
+----
+        '<div class="card"><div class="card-head"><div><div class="card-title" id="utChartTitle">PGCUSD \u00b7 Pilgrim Coin</div>' +
+        '<div class="card-sub">Live terminal chart \u00b7 1-minute ticks</div></div>' +
+        '<div class="flex gap10"><span class="badge gold" id="utPx">0.5000</span>' +
+        '<span class="badge green" id="utChg">+0.00%</span></div></div>' +
+        '<canvas id="utChart" height="240" style="width:100%;height:240px"></canvas></div>' +
+
+        '<div class="card" style="margin-top:14px"><div class="card-head"><div><div class="card-title">Open positions</div>' +
+        '<div class="card-sub">All asset classes, simultaneously</div></div>' +
+        '<span class="badge gold" id="utOpenCount">' + open.length + "</span></div>" +
+        '<div class="ut-scroll" id="utPos">' + U.table(
+          [{ label: "Symbol" }, { label: "Side" }, { label: "Class" }, { label: "Qty", align: "right" },
+           { label: "Entry", align: "right" }, { label: "Price", align: "right" }, { label: "P/L", align: "right" },
+           { label: "Swept", align: "right" }, { label: "Acct" }, { label: "" }],
+          posRows, "No open positions \u2014 the robot opens across all eight classes on the next cycle.") +
+        "</div></div></div>" +
+
+        '<div class="ut-right">' +
+        '<div class="card"><div class="card-head"><div><div class="card-title">Order ticket</div>' +
+        '<div class="card-sub">Manual execution</div></div></div>' +
+        '<form data-form="utOrder">' +
+        U.field("Instrument", U.select("utSym", instOptions, "PGCUSD")) +
+        '<div class="grid2">' +
+        U.field("Side", U.select("utSide", [{ v: "buy", l: "Buy / Long" }, { v: "sell", l: "Sell / Short" }], "buy")) +
+        U.field("Account", U.select("utAcct", [{ v: "MICRO", l: "Micro" }, { v: "MACRO", l: "Macro" }], "MICRO")) +
+        "</div>" +
+        U.field("Lots / units", '<input class="input" id="utQty" type="number" min="0.01" step="0.01" value="1" required>') +
+        '<button class="btn btn-gold btn-block" type="submit">Place order</button>' +
+        "</form></div>" +
+
+        '<div class="card" style="margin-top:14px"><div class="card-head"><div><div class="card-title">Withdraw from account</div>' +
+        '<div class="card-sub">Micro and macro are real balances</div></div></div>' +
+        '<form data-form="utWithdraw">' +
+        '<div class="grid2">' +
+        U.field("Account", U.select("uwAcct", [{ v: "MICRO", l: "Micro" }, { v: "MACRO", l: "Macro" }], "MICRO")) +
+        U.field("Amount (USD)", '<input class="input" id="uwAmt" type="number" min="1" step="1" required>') +
+        "</div>" +
+        U.field("Destination", U.select("uwDest", [
+          { v: "main", l: "Admin main balance" },
+          { v: "profit", l: "Profit balance" },
+          { v: "broker", l: "Broker / CSCS cash" },
+          { v: "bank", l: "Global Pilgrim Bank account" }
+        ], "main")) +
+        '<button class="btn btn-gold btn-block" type="submit">Withdraw</button>' +
+        "</form></div>" +
+
+        '<div class="card" style="margin-top:14px"><div class="card-head"><div><div class="card-title">Live signal feed</div>' +
+        '<div class="card-sub">Meta-style \u00b7 robot + manual</div></div>' +
+        '<span class="badge green">STREAM</span></div>' +
+        '<div class="ut-scroll ut-sig" id="utSig">' + U.table(
+          [{ label: "Time" }, { label: "Symbol" }, { label: "Side" }, { label: "Class" },
+           { label: "Price", align: "right" }, { label: "Conf" }, { label: "Lat" }, { label: "Src" }],

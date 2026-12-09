@@ -1,0 +1,54 @@
+SERVER-OK
+/api/health -> {
+  "ok": true,
+  "service": "Global Pilgrim Universal Banking & Financial Market System",
+  "version": "1.0.0",
+  "uptimeSeconds": 1,
+  "startedAt": "2026-12-0
+/api/markets -> {
+  "ok": true,
+  "venue": "Global Pilgrim Markets",
+  "symbols": [
+    {
+      "symbol": "PGC",
+      "name": "Pilgrim Coin",
+      "price": 0.5,
+      "curren
+/api/markets/PGC -> {
+  "ok": true,
+  "symbol": "PGC",
+  "market": {
+    "symbol": "PGC",
+    "name": "Pilgrim Coin",
+    "price": 0.5,
+    "currency": "USD"
+  },
+  "interval": "1m
+/api/wallet/mining -> {
+  "ok": true,
+  "asset": "PGC",
+  "cycleSeconds": 60,
+  "perWalletUSD": 100,
+  "active": true,
+  "adminOnly": true,
+  "at": "2026-12-04T13:31:06.349Z"
+}
+/api/admin/overview -> {
+  "ok": true,
+  "customers": 7,
+  "active": 6,
+  "pendingApprovals": 2,
+  "depositsNGN": 1418467344.92,
+  "netProfitNGN": 3710001.2,
+  "currencies": [
+    "US
+/api/system/repair/check -> {
+  "ok": true,
+  "checks": [
+    {
+      "name": "syntax",
+      "status": "pass",
+      "detail": "all client modules parse"
+    },
+    {
+      "name": "ledge

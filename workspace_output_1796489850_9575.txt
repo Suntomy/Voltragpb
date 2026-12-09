@@ -1,0 +1,88 @@
+  GP.pages.mining = function () {
+    if (!isAdmin()) return U.empty("Mining is restricted to the administrator.");
+    var m = GP.ensureMining();
+    var live = m.wallets.filter(function (x) { return x.status === "mining"; }).length;
+    var perMin = live * m.perWallet;
+
+    var walletRows = m.wallets.map(function (x) {
+      return [
+        '<span class="mono" style="font-size:11px">' + GP.esc(x.address) + "</span>",
+        GP.esc(x.folder), x.serial, M(x.mined),
+        '<span class="badge ' + (x.status === "mining" ? "green" : "red") + '">' + x.status + "</span>",
+        '<button class="btn btn-ghost btn-sm" data-act="mineRegen" data-id="' + x.id + '">Rotate</button>'
+      ];
+    });
+
+    var folderRows = m.folders.map(function (f) {
+      return [GP.esc(f.name), String(f.wallets.length), GP.fmtDate(f.createdAt),
+        '<span class="badge green">mining</span>'];
+    });
+
+    return U.head("Pilgrim Coin Mining",
+      "Non-stop Pilgrim Coin mining. Every wallet in every folder yields $100 per cycle into the admin mining balance — online or offline, until stopped.",
+      '<button class="btn btn-ghost btn-sm" data-act="mineSettle">↻ Settle now</button>' +
+      '<button class="btn btn-gold btn-sm" data-act="mineToggle">' + (m.active ? "⏸ Stop mining" : "▶ Start mining") + "</button>") +
+      '<div class="kpi-grid">' +
+      U.kpi("Mining balance", M(m.balance), '<span class="' + (m.active ? "up" : "down") + '">●</span> ' + (m.active ? "mining live" : "halted"), "emerald") +
+      U.kpi("Total mined", M(m.totalMined), "Lifetime Pilgrim Coin yield") +
+      U.kpi("Active wallets", String(live) + " / " + m.wallets.length, perMin ? M(perMin) + " per minute" : "paused") +
+      U.kpi("Mining folders", String(m.folders.length), "Auto-created per operation") +
+      "</div>" +
+      '<div class="notice ' + (m.active ? "green" : "") + '" style="margin-bottom:16px">' +
+      (m.active
+        ? "Mining engine is <b>running</b>. Each wallet produces <b>$100</b> per 60-second cycle. The engine catches up automatically for any time the platform was closed."
+        : "Mining engine is <b>halted</b>. No yield accrues until you restart it.") +
+      "</div>" +
+      '<div class="grid2">' +
+      '<div class="card"><div class="card-head"><div><div class="card-title">Mining wallets</div><div class="card-sub">Each address mines independently into the mining balance</div></div>' +
+      '<button class="btn btn-gold btn-sm" data-act="mineWallet">+ Wallet</button></div>' +
+      U.table([{ label: "Wallet address" }, { label: "Folder" }, { label: "Serial" }, { label: "Mined", align: "right" }, { label: "Status" }, { label: "" }], walletRows, "No mining wallets.") +
+      "</div>" +
+      '<div class="card"><div class="card-head"><div><div class="card-title">Folders</div><div class="card-sub">Each folder holds its own wallet set</div></div>' +
+      '<button class="btn btn-ghost btn-sm" data-act="mineFolder">+ Folder</button></div>' +
+      U.table([{ label: "Folder" }, { label: "Wallets" }, { label: "Created" }, { label: "State" }], folderRows) +
+      "</div></div>" +
+
+      '<div class="grid2" style="margin-top:16px">' +
+      '<div class="card"><div class="card-head"><div><div class="card-title">Convert mining balance</div><div class="card-sub">Swap to any crypto and send to an internal or external wallet</div></div></div>' +
+      '<form data-form="mineConvert">' +
+      '<div class="grid2">' +
+      U.field("Asset", U.select("mcAsset", Object.keys(CRYPTO).map(function (k) { return { v: k, l: k + " — " + CRYPTO[k].name }; }), "PGC")) +
+      U.field("Amount (USD)", '<input class="input" id="mcAmount" type="number" min="1" step="1" placeholder="0.00" required>') +
+      "</div>" +
+      U.field("Destination wallet address", '<input class="input" id="mcDest" placeholder="pgc1… / bc1… / 0x… / internal wallet" required>') +
+      '<button class="btn btn-gold btn-block" type="submit">Convert &amp; send</button>' +
+      "</form></div>" +
+
+      '<div class="card"><div class="card-head"><div><div class="card-title">Withdraw as cash</div><div class="card-sub">Pay out to any bank or to Global Pilgrim Bank</div></div></div>' +
+      '<form data-form="mineWithdraw">' +
+      '<div class="grid2">' +
+      U.field("Method", U.select("mwMethod", [{ v: "Bank transfer", l: "Bank transfer (NIP)" }, { v: "Global Pilgrim", l: "Global Pilgrim Bank credit" }, { v: "ATM", l: "ATM cash-out" }, { v: "USSD", l: "USSD payout" }], "Bank transfer")) +
+      U.field("Amount (USD)", '<input class="input" id="mwAmount" type="number" min="1" step="1" required>') +
+      "</div>" +
+      U.field("Beneficiary / account", '<input class="input" id="mwTarget" placeholder="Bank name · 10-digit NUBAN or GPB account" required>') +
+      '<button class="btn btn-gold btn-block" type="submit">Queue withdrawal</button>' +
+      "</form></div></div>" +
+
+      '<div class="card" style="margin-top:16px"><div class="card-head"><div><div class="card-title">Mining payouts</div><div class="card-sub">Automatic settlement ledger</div></div></div>' +
+      U.table([{ label: "Time" }, { label: "Cycles" }, { label: "Wallets" }, { label: "Amount", align: "right" }],
+        m.payouts.map(function (p) { return [GP.fmtDate(p.at), String(p.cycles), String(p.wallets), M(p.amount)]; }),
+        "No payouts yet — the first cycle completes within 60 seconds.") +
+      "</div>" +
+
+      '<div class="grid2" style="margin-top:16px">' +
+      '<div class="card"><div class="card-head"><div><div class="card-title">Conversions</div></div></div>' +
+      U.table([{ label: "Time" }, { label: "Asset" }, { label: "USD", align: "right" }, { label: "Units", align: "right" }, { label: "Destination" }],
+        m.conversions.map(function (c) { return [GP.fmtDate(c.at), c.asset, M(c.usd), c.units.toFixed(6), GP.esc(c.destination)]; }),
+        "No conversions yet.") + "</div>" +
+      '<div class="card"><div class="card-head"><div><div class="card-title">Withdrawals</div></div></div>' +
+      U.table([{ label: "Time" }, { label: "Method" }, { label: "Amount", align: "right" }, { label: "Target" }, { label: "Status" }],
+        m.withdrawals.map(function (x) { return [GP.fmtDate(x.at), x.method, M(x.amount), GP.esc(x.target), U.badge(x.status)]; }),
+        "No withdrawals yet.") + "</div></div>";
+  };
+
+  GP.after.mining = function () { GP.miningSettle(); };
+
+  /* ---- BROKER / CSCS ---- */
+  GP.pages.broker = function () {
+    var st = S();

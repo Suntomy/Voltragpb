@@ -1,0 +1,5 @@
+index.html 200
+rails.js 200
+sync.js 200
+terminal.js 200
+gateway.js 403

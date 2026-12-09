@@ -1,0 +1,4 @@
+RAILS_OK
+41326 rails.js
+43034 styles.css
+84360 total

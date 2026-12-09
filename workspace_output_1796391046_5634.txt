@@ -1,0 +1,5 @@
+SERVER-OK
+129:const MARKET = {
+130-  PGC: { name: "Pilgrim Coin", price: 0.5, currency: "USD" },
+131-  GPSC: { name: "Global Pilgrim Share", price: 5.0, currency: "USD" },
+132-  BTCUSD: { name: "Bitcoin / USD", price: 68420.55, currency: "USD" },

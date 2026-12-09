@@ -1,0 +1,56 @@
+449:      admin: {
+450-        id: "ADM-001", name: "Olawale Abdul-ganiyu Adeshina", alias: "Adegan95",
+451-        email: "adegan95@gmail.com", username: "adegan95", password: "Adegan95@2026",
+452-        bvn: "22203477535", role: "Super Administrator", mfa: true, checkerPin: "2468",
+453-        mainBalance: 18900000, profitBalance: 3750000, lastLogin: iso(0.02 * DAY)
+454-      },
+455-      settings: {
+456-        bankName: "Global Pilgrim Bank Plc", swift: "GPBKNGLA", code: "999001",
+457-        baseCurrency: "NGN", makerChecker: true, dualAuthThreshold: 1000000,
+458-        fraudMonitoring: true, sessionMonitoring: true, ipRestriction: false,
+459-        autoSettlement: true, robotTrading: true, dashboardMode: "general"
+460-      },
+461-      customers, accounts, transactions, journals, instruments, wallets, cards,
+---
+447:    return {
+448-      meta: { version: VERSION, createdAt: iso(0), seededAt: iso(0) },
+449-      admin: {
+450-        id: "ADM-001", name: "Olawale Abdul-ganiyu Adeshina", alias: "Adegan95",
+451-        email: "adegan95@gmail.com", username: "adegan95", password: "Adegan95@2026",
+452-        bvn: "22203477535", role: "Super Administrator", mfa: true, checkerPin: "2468",
+453-        mainBalance: 18900000, profitBalance: 3750000, lastLogin: iso(0.02 * DAY)
+454-      },
+455-      settings: {
+456-        bankName: "Global Pilgrim Bank Plc", swift: "GPBKNGLA", code: "999001",
+457-        baseCurrency: "NGN", makerChecker: true, dualAuthThreshold: 1000000,
+458-        fraudMonitoring: true, sessionMonitoring: true, ipRestriction: false,
+459-        autoSettlement: true, robotTrading: true, dashboardMode: "general"
+460-      },
+461-      customers, accounts, transactions, journals, instruments, wallets, cards,
+462-      chats, audit, alerts, institutions, branches,
+463-      trading: {
+464-        positions: [], trades: [], robot: true, realized: 0, unrealized: 0,
+465-        lastTick: iso(0), pgcPrice: 0.5, gpscPrice: 5
+466-      },
+467-      sessions: [
+468-        { id: "SES-001", user: "ADM-001", device: "Chrome · Windows", ip: "102.89.44.12", location: "Lagos, NG", at: iso(0.02 * DAY), current: true }
+469-      ],
+470-      notifications: [
+471-        { id: "NTF-001", title: "Dual authorization required", detail: "₦3,200,000 credit awaiting checker approval.", at: iso(0.4 * DAY), read: false },
+472-        { id: "NTF-002", title: "Fraud rule triggered", detail: "Velocity alert on account 0100000013.", at: iso(0.6 * DAY), read: false }
+--
+591:    return {
+592-      rows,
+593-      totalDebit: rows.reduce((s, r) => s + r.debit, 0),
+594-      totalCredit: rows.reduce((s, r) => s + r.credit, 0)
+595-    };
+596-  };
+597-
+598-  GP.financials = function (currency) {
+599-    currency = currency || "NGN";
+600-    const tb = GP.trialBalance(currency);
+601-    let assets = 0, liabilities = 0, equity = 0, income = 0, expense = 0;
+602-    tb.rows.forEach(r => {
+603-      const net = r.debit - r.credit;
+---
+547:    if (Math.abs(debit - credit) > 0.005) throw new Error("Unbalanced journal: debits " + debit + " ≠ credits " + credit);

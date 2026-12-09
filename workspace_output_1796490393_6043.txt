@@ -1,0 +1,18 @@
+3
+{
+  "ok": true,
+  "eventId": "TEST-1",
+  "id": "WHK-MXANZX3Y",
+  "status": "processed"
+}
+{
+  "ok": true,
+  "count": 1,
+  "events": [
+    {
+      "id": "WHK-MXANZX3Y",
+      "provider": "monnify",
+      "eventId": "TEST-1",
+      "signature": "unsigned",
+      "type": "SUCCESSFUL_TRANSACTI
+200

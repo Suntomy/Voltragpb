@@ -1,0 +1,10 @@
+URL: https://sites.super.myninja.ai/320ab615-ed81-4971-bb3b-a87e369fa44a/635745b6/index.html
+Result: Navigated to https://sites.super.myninja.ai/320ab615-ed81-4971-bb3b-a87e369fa44a/635745b6/index.html (title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System, status: 200)
+Errors: Console Errors (1):
+Network Errors (1):
+=== BROWSER STATE ===
+URL: https://sites.super.myninja.ai/320ab615-ed81-4971-bb3b-a87e369fa44a/635745b6/index.html
+Title: Global Pilgrim Bank Plc — Universal Banking & Financial Market System
+Result: JS result: {"gp":"object","mining":"function","cloud":"object","pages":31}
+Warning: Overlay/modal detected - consider using dismiss_overlay
+

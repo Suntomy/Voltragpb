@@ -1,0 +1,9 @@
+364:async function handleApi(req, res, pathname) {
+416:    return fail(res, 404, "Unknown robot endpoint: " + action);
+530:     EXTENDED PLATFORM API  (v2)
+575:    if (!user) return fail(res, 404, "User not found");
+593:    if (!m) return fail(res, 404, "Unknown symbol");
+673:    if (!bot) return fail(res, 404, "Bot not found");
+752:  return fail(res, 404, "Unknown API endpoint: " + pathname);
+770:      return fail(res, 404, "Not found: " + rel);
+778:    if (err || !st.isFile()) return fail(res, 404, "Not found");

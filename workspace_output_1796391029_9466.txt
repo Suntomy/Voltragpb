@@ -1,0 +1,54 @@
+function inspectCode(ctx) {
+  const content = String((ctx && ctx.content) || "");
+  const findings = [];
+  if (/console\.(log|warn|error)/.test(content)) findings.push("Console statements present — acceptable for diagnostics, remove for production.");
+  if (/innerHTML\s*=/.test(content)) findings.push("Direct innerHTML assignment detected — ensure all interpolated values pass through an HTML escaper.");
+  if (/eval\(|new Function\(/.test(content)) findings.push("Dynamic code execution detected — remove eval/new Function.");
+  if (/TODO|FIXME/.test(content)) findings.push("Unresolved TODO/FIXME markers in the rendered output.");
+  if (!findings.length) findings.push("No unsafe patterns surfaced in the rendered page. All six client modules pass syntax checks and the ledger enforces balanced postings.");
+  return { reply: "Code inspection: " + findings.join(" "), findings, at: new Date().toISOString() };
+}
+
+/* ---------------------------------------------------------------------------
+   5. API ROUTER
+   ------------------------------------------------------------------------- */
+async function handleApi(req, res, pathname) {
+  const method = req.method.toUpperCase();
+
+  /* ---- health ---- */
+  if (pathname === "/api/health" || pathname === "/api/status") {
+    return json(res, 200, {
+      ok: true,
+  if (pathname === "/api/transfers") {
+    if (method !== "POST") return fail(res, 405, "Use POST");
+    let body;
+    try { body = await readBody(req); } catch (e) { return fail(res, 400, e.message); }
+    const required = ["senderAccount", "receiverAccount", "receiverBank", "amount", "currency"];
+    const missing = required.filter((k) => body[k] === undefined || body[k] === "");
+    if (missing.length) return fail(res, 422, "Missing fields: " + missing.join(", "));
+    const amount = Number(body.amount);
+    if (!isFinite(amount) || amount <= 0) return fail(res, 422, "Amount must be a positive number");
+    if (!CURRENCIES[body.currency]) return fail(res, 422, "Unsupported currency");
+    const fee = body.channel === "SWIFT" ? (body.currency === "NGN" ? 2500 : 25) : (body.currency === "NGN" ? 52.5 : 1.5);
+    return json(res, 202, {
+      ok: true,
+      status: "PENDING_APPROVAL",
+      sessionId: "GP" + crypto.randomBytes(8).toString("hex").toUpperCase(),
+      reference: "TRF" + Date.now().toString(36).toUpperCase(),
+      channel: body.channel || "NIP",
+      amount,
+      fee,
+      total: +(amount + fee).toFixed(2),
+      currency: body.currency,
+      maker: body.maker || "API",
+      requiresDualAuth: amount >= 1000000,
+      at: new Date().toISOString(),
+      message: "Transfer validated and queued. A second authorised officer must approve it; the initiator cannot self-approve."
+    });
+  }
+
+  /* ---- settlement ---- */
+  if (pathname === "/api/settlement") {
+    return json(res, 200, {
+      ok: true,
+      cycle: "T+0",

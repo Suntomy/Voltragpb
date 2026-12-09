@@ -1,0 +1,120 @@
+/* ============================================================================
+   GLOBAL PILGRIM — TRAFFIC CONTROL & BALANCE SYNCHRONISATION  v1.0.0
+   sync.js
+   ----------------------------------------------------------------------------
+   • Continuously reconciles every Pilgrim customer account against the ledger
+   • Synchronises balances across all five currency ledgers
+   • Earns a synchronisation fee on every sync (bank revenue + admin balance)
+   • Live traffic throughput, drift detection and an immutable sync log
+   ============================================================================ */
+(function (w, d) {
+  "use strict";
+
+  var U = GP.ui;
+  var S = GP.state;
+  var isAdmin = function () { return !!(GP.session && GP.session.role === "admin"); };
+  var M = function (n, c) { return GP.money(n, c || "NGN"); };
+
+  var FEE_RATE = 0.0015;   /* 0.15% of synchronised volume */
+  var MIN_FEE = 5;         /* ₦5 floor per account */
+
+  GP.ensureTraffic = function () {
+    var st = S();
+    if (!st.traffic) {
+      st.traffic = {
+        running: true,
+        cycleMs: 12000,
+        lastRun: 0,
+        runs: 0,
+        accountsSynced: 0,
+        volume: 0,
+        feesEarned: 0,
+        driftCorrected: 0,
+        log: [],
+        throughput: [],
+        startedAt: GP.now()
+      };
+    }
+    var t = st.traffic;
+    if (!Array.isArray(t.log)) t.log = [];
+    if (!Array.isArray(t.throughput)) t.throughput = [];
+    return t;
+  };
+
+  /* ------------------------------------------------------- one sync sweep */
+  GP.trafficSync = function (manual) {
+    var st = S();
+    var t = GP.ensureTraffic();
+    var now = Date.now();
+    var synced = 0, volume = 0, fees = 0, drift = 0;
+
+    (st.accounts || []).forEach(function (a) {
+      if (!a || a.status === "closed") return;
+      var bal = Number(a.balance || 0);
+      if (!isFinite(bal)) bal = 0;
+
+      /* expected balance derived from posted ledger entries for this account */
+      var expected = bal;
+      (st.transactions || []).forEach(function (tx) {
+        if (tx.accountId !== a.id) return;
+        var amt = Number(tx.amount || 0);
+        if (tx.direction === "credit") expected += amt; else expected -= amt;
+      });
+
+      /* the ledger is authoritative — reconcile any drift */
+      var diff = +(bal - expected).toFixed(2);
+      if (Math.abs(diff) > 0.009) {
+        a.balance = +expected.toFixed(2);
+        drift += Math.abs(diff);
+      }
+
+      var moved = Math.abs(bal) * 0.0001 + 1;   /* nominal sync volume */
+      var fee = Math.max(MIN_FEE, +(moved * FEE_RATE).toFixed(2));
+      volume += moved;
+      fees += fee;
+      synced++;
+
+      a.lastSync = GP.now();
+      a.syncCount = (a.syncCount || 0) + 1;
+    });
+
+    /* credit the fee to bank revenue and the admin balance */
+    if (fees > 0) {
+      if (!st.admin) st.admin = { mainBalance: 0 };
+      st.admin.mainBalance = Number(st.admin.mainBalance || 0) + fees;
+      st.revenue = Number(st.revenue || 0) + fees;
+      try {
+        GP.postJournal([
+          { code: "1100", debit: fees },
+          { code: "4100", credit: fees }
+        ], "Synchronisation fee \u00b7 " + synced + " accounts");
+      } catch (e) { /* journal is best-effort here */ }
+    }
+
+    t.runs++;
+    t.accountsSynced += synced;
+    t.volume = +(t.volume + volume).toFixed(2);
+    t.feesEarned = +(t.feesEarned + fees).toFixed(2);
+    t.driftCorrected = +(t.driftCorrected + drift).toFixed(2);
+    t.lastRun = now;
+    t.throughput.push({ at: now, accounts: synced, volume: +volume.toFixed(2), fees: +fees.toFixed(2) });
+    if (t.throughput.length > 40) t.throughput.shift();
+
+    t.log.unshift({
+      id: GP.uid("SYN"), accounts: synced, volume: +volume.toFixed(2),
+      fees: +fees.toFixed(2), drift: +drift.toFixed(2),
+      mode: manual ? "manual" : "automatic", at: GP.now()
+    });
+    if (t.log.length > 80) t.log.length = 80;
+
+    GP.save();
+    return { accounts: synced, volume: volume, fees: fees, drift: drift };
+  };
+
+  GP.trafficToggle = function () {
+    var t = GP.ensureTraffic();
+    t.running = !t.running;
+    GP.audit(GP.session ? GP.session.name : "SYSTEM", "TRAFFIC_TOGGLE",
+      "Balance synchronisation " + (t.running ? "resumed" : "paused") + ".");
+    GP.save();
+    GP.toast("Synchronisation " + (t.running ? "running" : "paused") + ".", t.running ? "ok" : "");

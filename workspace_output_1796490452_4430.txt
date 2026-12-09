@@ -1,0 +1,5 @@
+- [x] Monnify sandbox config + 9 webhook endpoints
+- [x] gateway.js — Express/PostgreSQL webhook gateway, HMAC-SHA512, idempotency, double-entry, Paystack verify-account/withdraw
+- [x] .env.example, package.json, WEBHOOKS.md
+- [x] Runtime verified: 37 pages, 17 customer nav items, mining +$300, card receive/send, USSD transfer, ATM dispense, winnings withdrawal
+- [x] Deployed to sites.super.myninja.ai

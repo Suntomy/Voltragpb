@@ -1,0 +1,1 @@
+nav:,overview,terminal,customers,accounts,,transactions,transfers,bulk,settlement,traffic,,ledger,statements,trading,universe,pnl,,central,institutions,branches,compliance,audit,,wallets,mining,broker,payments,directory,licensing,cloud,cards,chat,settings

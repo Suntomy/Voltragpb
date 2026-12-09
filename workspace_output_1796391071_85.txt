@@ -1,0 +1,41 @@
+--register--
+{
+  "ok": true,
+  "user": {
+    "id": "USR-0815054C",
+    "email": "test@pilgrim.bank",
+    "name": "Test User",
+    "role": "customer",
+    "kyc": "pending",
+    "twoFactor": false,
+    "createdAt": "2026-12-04T13:31:11.321Z",
+    "accounts": {
+      "NGN": {
+        "number": "9979384886",
+       
+--login--
+{
+  "ok": true,
+  "user": {
+    "id": "USR-0815054C",
+    "email": "test@pilgrim.bank",
+    "name": "Test User",
+    "role": "customer",
+    "kyc": "pending",
+    "twoFactor": false,
+    "createdAt": 
+--order--
+{
+  "ok": true,
+  "order": {
+    "id": "ORD-777F42F1",
+    "symbol": "PGC/USD",
+    "side": "buy",
+    "type": "market",
+    "qty": 100,
+    "price": 0.5,
+    "status": "filled",
+    "at": "2026-12-04T13:31:11.334Z"
+  },
+  "fee": 0.05
+}

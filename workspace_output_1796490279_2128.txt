@@ -1,0 +1,25 @@
+  document.addEventListener("click", function (e) {
+    const t = e.target.closest("[data-act]");
+    if (!t) return;
+    if (t.tagName === "A" && t.getAttribute("href") === "#") e.preventDefault();
+    GP.act(t.dataset.act, t, e);
+  });
+
+  document.addEventListener("submit", function (e) {
+    const f = e.target.closest("[data-form]");
+    if (!f) return;
+    e.preventDefault();
+    const fn = GP.actions["form:" + f.dataset.form];
+    if (!fn) return;
+    try { fn(f); } catch (err) { console.error(err); GP.toast(err.message || "Submission failed", "err"); }
+  });
+
+  GP.actions.tab = function (el) {
+    const wrap = el.closest(".tabs");
+    if (wrap) wrap.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === el));
+    const target = el.dataset.tab;
+    document.querySelectorAll("[data-tabpane]").forEach(p => p.classList.toggle("hidden", p.dataset.tabpane !== target));
+  };
+
+  GP.startTrading();
+})();

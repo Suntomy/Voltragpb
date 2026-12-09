@@ -1,0 +1,52 @@
+app.js:991:  const ADMIN_NAV = [
+app.js:1037:  GP.ADMIN_NAV = ADMIN_NAV;
+app.js:1046:    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+app.js:1055:    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+app.js:1071:    const nav = GP.session.role === "admin" ? ADMIN_NAV : CUSTOMER_NAV;
+platform.js:849:    var nav = GP.ADMIN_NAV;
+rails.js:746:    var nav = GP.ADMIN_NAV;
+sync.js:208:    var nav = GP.ADMIN_NAV;
+terminal.js:636:    var nav = GP.ADMIN_NAV;
+---
+45:  GP.pages.overview = function () {
+---
+/* ============================================================================
+   GLOBAL PILGRIM — pages_admin.js
+   Administration: overview, terminal, customers, accounts, transactions,
+   transfers & NIP, bulk payments, settlement, general ledger
+   ============================================================================ */
+(function () {
+  "use strict";
+  const GP = window.GP, U = GP.ui, esc = GP.esc;
+  const S = () => GP.state();
+  const M = GP.money;
+  const curOf = a => (GP.CUR[a.currency] || {}).sym || "";
+
+  function acctLabel(a) {
+    const c = GP.customer(a.customerId);
+    return '<div style="font-family:var(--mono);font-size:11.5px">' + esc(a.number) + "</div>" +
+      '<div class="tiny muted">' + esc(c ? c.name : a.customerId) + "</div>";
+  }
+
+  function txRows(list) {
+    return list.map(t => {
+      const c = GP.customer(t.customerId);
+      return [
+        '<div style="font-family:var(--mono);font-size:11px">' + esc(t.ref) + "</div>" +
+        '<div class="tiny muted">' + GP.fmtDate(t.createdAt, true) + "</div>",
+        '<div style="font-size:12px">' + esc(c ? c.name : t.customerId) + "</div>" +
+        '<div class="tiny muted">' + esc(t.channel) + " · " + esc(t.type) + "</div>",
+        '<div style="font-size:12px">' + esc(t.toName || "—") + "</div>" +
+        '<div class="tiny muted">' + esc(t.toBank || "—") + "</div>",
+        '<b style="font-family:var(--mono);font-size:12px;color:' + (t.direction === "in" ? "var(--emerald)" : "var(--text)") + '">' +
+        (t.direction === "in" ? "+" : "−") + M(t.amount, t.currency) + "</b>",
+        U.risk(t.risk),
+        U.badge(t.status),
+        '<div class="flex gap6">' +
+        '<button class="btn btn-ghost btn-xs" data-act="txView" data-id="' + t.id + '">View</button>' +
+        (t.status === "pending" ? '<button class="btn btn-emerald btn-xs" data-act="txApprove" data-id="' + t.id + '">Approve</button>' +
+          '<button class="btn btn-danger btn-xs" data-act="txReject" data-id="' + t.id + '">Reject</button>' : "") +
+        "</div>"
+      ];
+    });
+  }

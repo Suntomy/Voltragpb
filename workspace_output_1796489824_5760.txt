@@ -1,0 +1,86 @@
+    }
+    return m;
+  };
+
+  GP.miningSettle = function () {
+    var m = GP.ensureMining();
+    var now = Date.now();
+    if (!m.active) { m.lastSettle = now; return 0; }
+    var cycles = Math.floor((now - m.lastSettle) / m.cycleMs);
+    if (cycles <= 0) return 0;
+    var live = m.wallets.filter(function (x) { return x.status === "mining"; }).length;
+    if (!live) { m.lastSettle = now; return 0; }
+    var total = cycles * live * m.perWallet;
+    m.lastSettle += cycles * m.cycleMs;
+    m.balance += total;
+    m.totalMined += total;
+    m.wallets.forEach(function (x) {
+      if (x.status === "mining") { x.mined += cycles * m.perWallet; x.payouts += cycles; }
+    });
+    m.payouts.unshift({ id: GP.uid("MPY"), cycles: cycles, wallets: live, amount: total, at: GP.now() });
+    if (m.payouts.length > 60) m.payouts.length = 60;
+    GP.save();
+    return total;
+  };
+
+  GP.miningToggle = function () {
+    var m = GP.ensureMining();
+    m.active = !m.active;
+    m.lastSettle = Date.now();
+    GP.audit(GP.session ? GP.session.name : "SYSTEM", m.active ? "MINING_START" : "MINING_STOP",
+      "Pilgrim Coin mining " + (m.active ? "resumed" : "halted") + " by administrator.");
+    GP.save();
+    GP.toast(m.active ? "Pilgrim Coin mining resumed — non-stop." : "Pilgrim Coin mining halted.", m.active ? "ok" : "");
+    GP.render();
+  };
+
+  GP.miningNewWallet = function () {
+    var m = GP.ensureMining();
+    var folder = m.folders[0];
+    var wl = newWallet(folder, m.wallets.length + 1);
+    m.wallets.push(wl);
+    GP.audit(GP.session ? GP.session.name : "SYSTEM", "MINING_WALLET", "New mining wallet " + wl.address + " created in " + folder.name + ".");
+    GP.save();
+    GP.toast("Mining wallet created · " + wl.address.slice(0, 18) + "…", "ok");
+    GP.render();
+  };
+
+  GP.miningNewFolder = function (name) {
+    var m = GP.ensureMining();
+    var f = { id: GP.uid("FLD"), name: (name || "PGC-FOLDER-" + (m.folders.length + 1)).toUpperCase(), createdAt: GP.now(), wallets: [] };
+    m.folders.push(f);
+    var wl = newWallet(f, m.wallets.length + 1);
+    m.wallets.push(wl);
+    GP.save();
+    GP.toast("Folder " + f.name + " created with its first wallet.", "ok");
+    GP.render();
+  };
+
+  GP.miningRegenerate = function (walletId) {
+    var m = GP.ensureMining();
+    var wl = m.wallets.find(function (x) { return x.id === walletId; });
+    if (!wl) return;
+    var old = wl.address;
+    wl.address = "pgc1" + Math.random().toString(36).slice(2, 11) + Math.random().toString(36).slice(2, 11);
+    wl.regeneratedAt = GP.now();
+    GP.audit(GP.session ? GP.session.name : "SYSTEM", "MINING_REGENERATE",
+      "Wallet " + old + " rotated to " + wl.address + " after compromise.");
+    GP.save();
+    GP.toast("Wallet address regenerated. Old address retired.", "ok");
+    GP.render();
+  };
+
+  /* conversion + withdrawal ------------------------------------------------ */
+  var CRYPTO = {
+    PGC: { name: "Pilgrim Coin", usd: 0.5 },
+    BTC: { name: "Bitcoin", usd: 68420.55 },
+    ETH: { name: "Ethereum", usd: 3542.18 },
+    SOL: { name: "Solana", usd: 168.42 },
+    XRP: { name: "XRP", usd: 0.5241 },
+    USDT: { name: "Tether USD", usd: 1.0 }
+  };
+
+  GP.miningConvert = function (asset, amount, dest) {
+    var m = GP.ensureMining();
+    amount = Number(amount);
+    if (!(amount > 0)) throw new Error("Enter a valid amount to convert.");

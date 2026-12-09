@@ -1,0 +1,10 @@
+331:      '<button class="btn btn-ghost btn-sm" data-act="mineSettle">↻ Settle now</button>' +
+337:      U.kpi("Mining folders", String(m.folders.length), "Auto-created per operation") +
+688:  GP.actions.mineSettle = function () {
+        '<button class="btn btn-ghost btn-sm" data-act="mineRegen" data-id="' + x.id + '">Rotate</button>'$
+      ];$
+    });$
+$
+    var folderRows = m.folders.map(function (f) {$
+      return [GP.esc(f.name), String(f.wallets.length), GP.fmtDate(f.createdAt),$
+        '<span class="badge green">mining</span>'];$

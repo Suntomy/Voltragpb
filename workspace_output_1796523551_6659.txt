@@ -1,0 +1,10 @@
+11:  const STORE_KEY = "gp_universal_bank_v1";
+---
+149:  function seedState() {
+547:    if (Math.abs(debit - credit) > 0.005) throw new Error("Unbalanced journal: debits " + debit + " ≠ credits " + credit);
+1058:      overview: "Command Center", terminal: "Live Network Terminal", customers: "Customer Management",
+1059:      accounts: "Account Management", transactions: "Transactions", transfers: "Transfers & NIP",
+1060:      bulk: "Bulk Payments", settlement: "Settlement & Clearing", ledger: "General Ledger",
+---
+823:      if (!okUser || pass !== a.password) throw new Error("Invalid administrator credentials.");
+1248:      if (authMode === "signup" && t.dataset.authTab === "admin") setAuthMode("login");

@@ -1,0 +1,27 @@
+  U.table = function (cols, rows, emptyText) {
+    if (!rows || !rows.length) return '<div class="empty">' + GP.esc(emptyText || "No records found.") + "</div>";
+    return '<div class="table-wrap"><table><thead><tr>' +
+      cols.map(c => "<th" + (c.align ? ' style="text-align:' + c.align + '"' : "") + ">" + GP.esc(c.label || c) + "</th>").join("") +
+      "</tr></thead><tbody>" + rows.map(r => "<tr>" + r.map((cell, i) => {
+        const c = cols[i] || {};
+        return "<td" + (c.align ? ' style="text-align:' + c.align + '"' : "") + ">" + (cell == null ? "—" : cell) + "</td>";
+      }).join("") + "</tr>").join("") + "</tbody></table></div>";
+  };
+
+  U.empty = text => '<div class="empty">' + GP.esc(text || "Nothing here yet.") + "</div>";
+
+  U.stat = function (label, value, tone) {
+    return '<div class="stat-line"><span>' + GP.esc(label) + "</span><b" + (tone ? ' class="' + tone + '"' : "") + ">" + value + "</b></div>";
+  };
+
+  U.avatar = function (name) {
+    const initials = String(name || "GP").split(/\s+/).map(s => s[0]).slice(0, 2).join("").toUpperCase();
+    return '<div class="avatar" style="width:32px;height:32px;font-size:11px">' + GP.esc(initials) + "</div>";
+  };
+
+  U.tabs = function (items, active) {
+    return '<div class="tabs">' + items.map(i =>
+      '<button class="tab' + (i.id === active ? " active" : "") + '" data-act="' + (i.act || "tab") + '" data-tab="' + i.id + '">' + GP.esc(i.label) + "</button>"
+    ).join("") + "</div>";
+  };
+

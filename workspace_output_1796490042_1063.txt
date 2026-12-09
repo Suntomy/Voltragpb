@@ -1,0 +1,2 @@
+49:  U.table = function (cols, rows, emptyText) {
+sed: -e expression #1, char 1: unknown command: `,'
